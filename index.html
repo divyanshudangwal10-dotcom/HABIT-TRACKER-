@@ -1,0 +1,3501 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#08090c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Weekly Reset" />
+  <meta name="application-name" content="Weekly Reset" />
+  <title>WEEKLY RESET – MY PERSONAL LIFE OS</title>
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2308090c'/%3E%3Crect x='8' y='8' width='176' height='176' rx='38' fill='none' stroke='%2310b981' stroke-width='6' stroke-opacity='0.45'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%2310b981' stroke-width='12'/%3E%3Cpolygon points='96,54 114,96 96,138 78,96' fill='%2334d399'/%3E%3Ccircle cx='96' cy='96' r='8' fill='%2308090c'/%3E%3C/svg%3E" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2308090c'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%2310b981' stroke-width='12'/%3E%3Cpolygon points='96,54 114,96 96,138 78,96' fill='%2334d399'/%3E%3Ccircle cx='96' cy='96' r='8' fill='%2308090c'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#07080a',
+              900: '#0b0d11',
+              850: '#101319',
+              800: '#151922',
+              700: '#1f2532',
+            },
+            emerald: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg-app: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f1f5f9;
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.14);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.10);
+      --accent-glow: rgba(16, 185, 129, 0.18);
+    }
+
+    html.dark {
+      --bg-app: #08090c;
+      --bg-card: #101318;
+      --bg-card-subtle: #161b22;
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --text-primary: #f8fafc;
+      --text-secondary: #a1a9b8;
+      --text-muted: #6e7787;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-glow: rgba(16, 185, 129, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .surface-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 1rem;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+
+    .surface-card-hover:hover {
+      border-color: var(--border-strong);
+    }
+
+    .surface-subtle {
+      background-color: var(--bg-card-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .emerald-glow {
+      box-shadow: 0 0 32px -12px var(--accent-glow);
+    }
+
+    .nav-btn {
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn.active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .progress-bar-fill {
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .custom-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-strong);
+      background-color: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      position: relative;
+    }
+
+    .custom-checkbox:hover {
+      border-color: var(--accent);
+    }
+
+    .custom-checkbox:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .custom-checkbox:checked::after {
+      content: '';
+      width: 6px;
+      height: 11px;
+      border: solid #ffffff;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(42deg) translate(-1px, -1px);
+    }
+
+    .fade-in {
+      animation: fadeIn 0.24s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.45);
+    }
+
+    .modal-backdrop {
+      background-color: rgba(4, 6, 10, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    input, textarea, select {
+      background-color: var(--bg-card-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:fixed lg:inset-y-0 border-r border-[var(--border-subtle)] bg-[var(--bg-card)] z-30">
+      <div class="p-6 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i data-lucide="compass" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm font-bold tracking-wider uppercase text-[var(--text-primary)] truncate">Weekly Reset</h1>
+            <p class="text-[11px] font-medium text-emerald-500 truncate">MY PERSONAL LIFE OS</p>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-[var(--text-muted)] leading-relaxed">
+          "Every Sunday, Reflect. Every Monday, Execute."
+        </p>
+      </div>
+
+      <nav class="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Main navigation">
+        <button data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span>Dashboard</span>
+        </button>
+        <button data-nav="habits" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+          <span>Daily Habits</span>
+        </button>
+        <button data-nav="mission" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
+          <span>Weekly Mission</span>
+        </button>
+        <button data-nav="reflection" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
+          <span>Sunday Reflection</span>
+        </button>
+        <button data-nav="progress" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i>
+          <span>Progress & History</span>
+        </button>
+        <button data-nav="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-[var(--border-subtle)] space-y-2.5">
+        <button id="desktop-install-btn" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/12 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/20 transition">
+          <span class="flex items-center gap-2">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+            <span>Home Screen Shortcut</span>
+          </span>
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+        </button>
+        <div class="surface-subtle rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-[var(--text-muted)] uppercase tracking-wider font-medium">
+            <span>IST (Asia/Kolkata)</span>
+            <span id="sidebar-ist-clock" class="text-emerald-500 font-semibold">--:--</span>
+          </div>
+          <div id="sidebar-ist-date" class="mt-1 text-xs font-medium text-[var(--text-primary)] truncate">Loading date...</div>
+        </div>
+        <button id="desktop-theme-toggle" class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl text-xs font-medium text-[var(--text-secondary)] surface-subtle hover:border-[var(--border-strong)]">
+          <span class="flex items-center gap-2">
+            <i data-lucide="moon" class="w-3.5 h-3.5 theme-icon-moon"></i>
+            <i data-lucide="sun" class="w-3.5 h-3.5 theme-icon-sun hidden"></i>
+            <span class="theme-label">Dark Mode</span>
+          </span>
+          <span class="text-[11px] text-emerald-500">Switch</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile / Tablet Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]/95 backdrop-blur-md px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="text-xs font-bold tracking-wider uppercase text-[var(--text-primary)] truncate">Weekly Reset</div>
+          <div id="mobile-ist-date" class="text-[11px] text-[var(--text-muted)] truncate">Loading...</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="mobile-install-btn" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-[11px] font-semibold" title="Add to Home Screen">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Add</span>
+        </button>
+        <button id="mobile-theme-toggle" class="p-2 rounded-lg surface-subtle text-[var(--text-secondary)]" aria-label="Toggle theme">
+          <i data-lucide="moon" class="w-4 h-4 theme-icon-moon"></i>
+          <i data-lucide="sun" class="w-4 h-4 theme-icon-sun hidden"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:pl-64 xl:pl-72 pb-24 lg:pb-10 min-w-0">
+      <!-- Global Week Switcher Bar -->
+      <div class="sticky top-[57px] lg:top-0 z-20 border-b border-[var(--border-subtle)] bg-[var(--bg-app)]/90 backdrop-blur-md px-4 sm:px-6 lg:px-8 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button id="prev-week-btn" class="p-2 rounded-lg surface-card hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="Previous Week" aria-label="Previous Week">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <div class="px-3 py-1.5 rounded-lg surface-card flex items-center gap-2">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-500"></i>
+              <span id="active-week-label" class="text-xs sm:text-sm font-semibold text-[var(--text-primary)]">Week</span>
+              <span id="active-week-badge" class="hidden sm:inline-flex text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">Current</span>
+            </div>
+            <button id="next-week-btn" class="p-2 rounded-lg surface-card hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="Next Week" aria-label="Next Week">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <button id="jump-today-btn" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 transition">
+              Current Week
+            </button>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span id="storage-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full surface-card text-[11px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Saved locally</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic View Container -->
+      <div id="view-container" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+        <!-- Rendered by JS -->
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/95 backdrop-blur-md px-1 py-1.5" aria-label="Mobile navigation">
+      <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
+        <button data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Home</span>
+        </button>
+        <button data-nav="habits" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="check-square" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Habits</span>
+        </button>
+        <button data-nav="mission" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="target" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Mission</span>
+        </button>
+        <button data-nav="reflection" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Reset</span>
+        </button>
+        <button data-nav="progress" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Stats</span>
+        </button>
+        <button data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+          <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Settings</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div id="modal-box" class="surface-card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 shadow-2xl fade-in">
+      <!-- Modal content injected dynamically -->
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-root" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         0. PWA MANIFEST & HOME SCREEN SHORTCUT SETUP
+         ========================================================= */
+      let deferredInstallPrompt = null;
+
+      function setupDynamicManifest() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 512;
+          canvas.height = 512;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            // Draw crisp obsidian + emerald rounded app icon
+            ctx.fillStyle = '#08090c';
+            ctx.beginPath();
+            ctx.roundRect(0, 0, 512, 512, 112);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+            ctx.lineWidth = 14;
+            ctx.beginPath();
+            ctx.roundRect(22, 22, 468, 468, 96);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 30;
+            ctx.beginPath();
+            ctx.arc(256, 256, 138, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.moveTo(256, 142);
+            ctx.lineTo(304, 256);
+            ctx.lineTo(256, 370);
+            ctx.lineTo(208, 256);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = '#08090c';
+            ctx.beginPath();
+            ctx.arc(256, 256, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            const pngDataUrl = canvas.toDataURL('image/png');
+            const appleIcon = document.getElementById('app-apple-icon');
+            if (appleIcon) appleIcon.href = pngDataUrl;
+
+            const manifestObj = {
+              name: 'WEEKLY RESET – MY PERSONAL LIFE OS',
+              short_name: 'Weekly Reset',
+              description: 'Every Sunday, Reflect. Every Monday, Execute.',
+              start_url: window.location.href,
+              display: 'standalone',
+              orientation: 'portrait',
+              background_color: '#08090c',
+              theme_color: '#08090c',
+              icons: [
+                { src: pngDataUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                { src: pngDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+              ]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const manifestUrl = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestUrl;
+            document.head.appendChild(link);
+          }
+        } catch (_) {}
+      }
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      /* =========================================================
+         1. IST (Asia/Kolkata) DATE & WEEK UTILITIES
+         ========================================================= */
+      const IST_TZ = 'Asia/Kolkata';
+      const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const TIER_META = {
+        p1: {
+          id: 'p1',
+          label: 'Priority 1 – Most Important',
+          shortLabel: 'Priority 1',
+          order: 1,
+          dotColor: '#f43f5e',
+          badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+          borderAccent: 'border-l-2 border-l-rose-500/80'
+        },
+        core: {
+          id: 'core',
+          label: 'Core Daily Habits',
+          shortLabel: 'Core Habit',
+          order: 2,
+          dotColor: '#10b981',
+          badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
+          borderAccent: 'border-l-2 border-l-emerald-500/80'
+        },
+        p2: {
+          id: 'p2',
+          label: 'Priority 2 – Skill Improvement',
+          shortLabel: 'Priority 2',
+          order: 3,
+          dotColor: '#38bdf8',
+          badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+          borderAccent: 'border-l-2 border-l-sky-500/80'
+        }
+      };
+
+      function getTierMeta(tier) {
+        return TIER_META[tier] || TIER_META.core;
+      }
+
+      function getISTNowParts() {
+        const now = new Date();
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: IST_TZ,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false
+        });
+        const parts = {};
+        for (const p of fmt.formatToParts(now)) {
+          parts[p.type] = p.value;
+        }
+        const hour = parseInt(parts.hour, 10) % 24;
+        return {
+          year: parseInt(parts.year, 10),
+          month: parseInt(parts.month, 10),
+          day: parseInt(parts.day, 10),
+          hour,
+          minute: parts.minute,
+          dateStr: `${parts.year}-${parts.month}-${parts.day}`,
+          timeStr: `${String(hour).padStart(2, '0')}:${parts.minute}`
+        };
+      }
+
+      function parseDateStr(dateStr) {
+        const [y, m, d] = dateStr.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d));
+      }
+
+      function formatDateStr(utcDate) {
+        const y = utcDate.getUTCFullYear();
+        const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(utcDate.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseDateStr(dateStr);
+        d.setUTCDate(d.getUTCDate() + delta);
+        return formatDateStr(d);
+      }
+
+      function getDayIndexMon0(dateStr) {
+        const jsDay = parseDateStr(dateStr).getUTCDay();
+        return (jsDay + 6) % 7;
+      }
+
+      function getWeekId(dateStr) {
+        const idx = getDayIndexMon0(dateStr);
+        return addDays(dateStr, -idx);
+      }
+
+      function getWeekDates(weekId) {
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+          dates.push(addDays(weekId, i));
+        }
+        return dates;
+      }
+
+      function formatHumanDate(dateStr, includeDay = true) {
+        const d = parseDateStr(dateStr);
+        const dayIdx = getDayIndexMon0(dateStr);
+        const dayNum = d.getUTCDate();
+        const mon = MONTH_SHORT[d.getUTCMonth()];
+        const yr = d.getUTCFullYear();
+        return includeDay ? `${DAY_NAMES[dayIdx]}, ${dayNum} ${mon} ${yr}` : `${dayNum} ${mon} ${yr}`;
+      }
+
+      function formatShortDate(dateStr) {
+        const d = parseDateStr(dateStr);
+        return `${d.getUTCDate()} ${MONTH_SHORT[d.getUTCMonth()]}`;
+      }
+
+      function formatWeekRange(weekId) {
+        const end = addDays(weekId, 6);
+        const s = parseDateStr(weekId);
+        const e = parseDateStr(end);
+        if (s.getUTCFullYear() === e.getUTCFullYear()) {
+          return `${s.getUTCDate()} ${MONTH_SHORT[s.getUTCMonth()]} – ${e.getUTCDate()} ${MONTH_SHORT[e.getUTCMonth()]} ${e.getUTCFullYear()}`;
+        }
+        return `${formatHumanDate(weekId, false)} – ${formatHumanDate(end, false)}`;
+      }
+
+      function getGreetingByHour(hour, name) {
+        const cleanName = (name || 'Friend').trim();
+        if (hour < 12) return `Good Morning, ${cleanName}`;
+        if (hour < 17) return `Good Afternoon, ${cleanName}`;
+        return `Good Evening, ${cleanName}`;
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      /* =========================================================
+         2. DEFAULT DATA (FIXED WEEKLY PRODUCTIVITY SYSTEM) & STORAGE
+         ========================================================= */
+      const STORAGE_KEY = 'weekly_reset_life_os_v2';
+      const LEGACY_STORAGE_KEY = 'weekly_reset_life_os_v1';
+      const IDB_NAME = 'WeeklyResetLifeOSDB';
+      const IDB_STORE = 'stateStore';
+
+      const DEFAULT_CATEGORIES = [
+        { id: 'cat_study', name: 'Study', color: '#f43f5e' },
+        { id: 'cat_fitness', name: 'Fitness', color: '#f59e0b' },
+        { id: 'cat_computer', name: 'Computer & Skills', color: '#38bdf8' },
+        { id: 'cat_reading', name: 'Reading', color: '#a855f7' },
+        { id: 'cat_personal', name: 'Personal Development', color: '#10b981' },
+        { id: 'cat_other', name: 'Other', color: '#64748b' }
+      ];
+
+      // Mon-Sat regular routine (days 0..5), Sunday stays light & customizable (day 6)
+      const DEFAULT_HABITS = [
+        // PRIORITY 1 – MOST IMPORTANT
+        {
+          id: 'hab_p1_bsc',
+          title: 'B.Sc. Notes Preparation',
+          tier: 'p1',
+          categoryId: 'cat_study',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        {
+          id: 'hab_p1_tax',
+          title: 'Income Tax Study',
+          tier: 'p1',
+          categoryId: 'cat_study',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        // CORE DAILY HABITS
+        {
+          id: 'hab_core_morning',
+          title: 'Morning Skill Learning – Learn something useful every morning',
+          tier: 'core',
+          categoryId: 'cat_personal',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        {
+          id: 'hab_core_exercise',
+          title: 'Exercise – Body Movement',
+          tier: 'core',
+          categoryId: 'cat_fitness',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        {
+          id: 'hab_core_computer',
+          title: 'Computer Learning – My main practical skill-development goal',
+          tier: 'core',
+          categoryId: 'cat_computer',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        {
+          id: 'hab_core_books',
+          title: 'Read Improvement Books – Especially Deep Work and other personal development books',
+          tier: 'core',
+          categoryId: 'cat_reading',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        // PRIORITY 2 – SKILL IMPROVEMENT
+        {
+          id: 'hab_p2_videos',
+          title: 'Watch Educational Videos and Improve Skills',
+          tier: 'p2',
+          categoryId: 'cat_computer',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        {
+          id: 'hab_p2_practice',
+          title: 'Practise and apply what I learn from those videos',
+          tier: 'p2',
+          categoryId: 'cat_computer',
+          frequency: 'mon_sat',
+          days: [0,1,2,3,4,5],
+          enabled: true,
+          reminderTime: ''
+        },
+        // LIGHT SUNDAY DEFAULT (Editable / Removable)
+        {
+          id: 'hab_sun_light',
+          title: 'Light Sunday Reset – Rest, Review & Plan Next Week',
+          tier: 'core',
+          categoryId: 'cat_personal',
+          frequency: 'sunday',
+          days: [6],
+          enabled: true,
+          reminderTime: ''
+        }
+      ];
+
+      function createDefaultState() {
+        return {
+          version: 2,
+          settings: {
+            userName: 'Divyanshu',
+            theme: 'dark',
+            motivationalLine: 'Your future is built by what you do today.',
+            maxDailyMissionTasks: 3,
+            includeSundayReviewTask: true,
+            includeMissionInAnalytics: true,
+            remindersEnabled: false
+          },
+          categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+          habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
+          completionsByDate: {},
+          reflections: {},
+          weeklyMissions: {}
+        };
+      }
+
+      let appState = createDefaultState();
+      let currentView = 'dashboard';
+      let todayIST = getISTNowParts().dateStr;
+      let currentWeekId = getWeekId(todayIST);
+      let selectedWeekId = currentWeekId;
+      let selectedHabitDate = todayIST;
+      let habitCategoryFilter = 'all';
+      let habitTierFilter = 'all';
+      let habitSearchQuery = '';
+      let chartInstances = {};
+      let idbHandle = null;
+
+      function openIDB() {
+        return new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE);
+              }
+            };
+            req.onsuccess = (e) => {
+              idbHandle = e.target.result;
+              resolve(idbHandle);
+            };
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function loadStateFromStorage() {
+        let loaded = null;
+        try {
+          const db = await openIDB();
+          if (db) {
+            loaded = await new Promise((resolve) => {
+              try {
+                const tx = db.transaction(IDB_STORE, 'readonly');
+                const store = tx.objectStore(IDB_STORE);
+                const req = store.get(STORAGE_KEY);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+              } catch (_) {
+                resolve(null);
+              }
+            });
+          }
+        } catch (_) {}
+
+        if (!loaded) {
+          try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (raw) loaded = JSON.parse(raw);
+          } catch (_) {}
+        }
+
+        // If v2 does not exist yet, preserve any reflections/missions/settings from v1 while upgrading default habits to v2
+        if (!loaded) {
+          let legacy = null;
+          try {
+            const rawLegacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+            if (rawLegacy) legacy = JSON.parse(rawLegacy);
+          } catch (_) {}
+
+          const def = createDefaultState();
+          if (legacy && typeof legacy === 'object') {
+            appState = {
+              ...def,
+              settings: { ...def.settings, ...(legacy.settings || {}) },
+              reflections: legacy.reflections || {},
+              weeklyMissions: legacy.weeklyMissions || {},
+              completionsByDate: legacy.completionsByDate || {}
+            };
+          } else {
+            appState = def;
+          }
+          persistState();
+          return;
+        }
+
+        const def = createDefaultState();
+        const normalizedHabits = (Array.isArray(loaded.habits) ? loaded.habits : def.habits).map(h => ({
+          ...h,
+          tier: h.tier && TIER_META[h.tier] ? h.tier : 'core'
+        }));
+
+        appState = {
+          ...def,
+          ...loaded,
+          settings: { ...def.settings, ...(loaded.settings || {}) },
+          categories: Array.isArray(loaded.categories) && loaded.categories.length ? loaded.categories : def.categories,
+          habits: normalizedHabits,
+          completionsByDate: loaded.completionsByDate || {},
+          reflections: loaded.reflections || {},
+          weeklyMissions: loaded.weeklyMissions || {}
+        };
+      }
+
+      function persistState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_) {}
+
+        if (idbHandle) {
+          try {
+            const tx = idbHandle.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(appState, STORAGE_KEY);
+          } catch (_) {}
+        }
+      }
+
+      /* =========================================================
+         3. ANALYTICS & SCHEDULING CALCULATIONS
+         ========================================================= */
+      function isHabitScheduledOnDate(habit, dateStr) {
+        if (!habit || !habit.enabled) return false;
+        const dayIdx = getDayIndexMon0(dateStr);
+        if (habit.frequency === 'daily') return true;
+        if (habit.frequency === 'mon_sat') return dayIdx >= 0 && dayIdx <= 5;
+        if (habit.frequency === 'weekdays') return dayIdx >= 0 && dayIdx <= 4;
+        if (habit.frequency === 'sunday') return dayIdx === 6;
+        if (habit.frequency === 'weekends') return dayIdx === 5 || dayIdx === 6;
+        if (Array.isArray(habit.days)) return habit.days.includes(dayIdx);
+        return true;
+      }
+
+      function isHabitDoneOnDate(habitId, dateStr) {
+        return Boolean(appState.completionsByDate[dateStr] && appState.completionsByDate[dateStr][habitId]);
+      }
+
+      function toggleHabitCompletion(habitId, dateStr) {
+        if (!appState.completionsByDate[dateStr]) {
+          appState.completionsByDate[dateStr] = {};
+        }
+        const curr = Boolean(appState.completionsByDate[dateStr][habitId]);
+        if (curr) {
+          delete appState.completionsByDate[dateStr][habitId];
+        } else {
+          appState.completionsByDate[dateStr][habitId] = true;
+        }
+        persistState();
+      }
+
+      function getMissionForWeek(weekId) {
+        return appState.weeklyMissions[weekId] || null;
+      }
+
+      function getMissionTasksForDate(weekId, dateStr) {
+        const mission = getMissionForWeek(weekId);
+        if (!mission || !Array.isArray(mission.tasks)) return [];
+        const dayIdx = getDayIndexMon0(dateStr);
+        return mission.tasks.filter(t => Array.isArray(t.days) && t.days.includes(dayIdx));
+      }
+
+      function toggleMissionTaskCompletion(weekId, taskId, dateStr) {
+        const mission = appState.weeklyMissions[weekId];
+        if (!mission) return;
+        const task = mission.tasks.find(t => t.id === taskId);
+        if (!task) return;
+        if (!task.completedDates) task.completedDates = {};
+        if (task.completedDates[dateStr]) {
+          delete task.completedDates[dateStr];
+        } else {
+          task.completedDates[dateStr] = true;
+        }
+        persistState();
+      }
+
+      function getDayStats(dateStr, includeMission = appState.settings.includeMissionInAnalytics) {
+        const weekId = getWeekId(dateStr);
+        const scheduledHabits = appState.habits.filter(h => isHabitScheduledOnDate(h, dateStr));
+        const completedHabits = scheduledHabits.filter(h => isHabitDoneOnDate(h.id, dateStr));
+
+        let scheduledMission = [];
+        let completedMission = [];
+        if (includeMission) {
+          scheduledMission = getMissionTasksForDate(weekId, dateStr);
+          completedMission = scheduledMission.filter(t => t.completedDates && t.completedDates[dateStr]);
+        }
+
+        const total = scheduledHabits.length + scheduledMission.length;
+        const completed = completedHabits.length + completedMission.length;
+        const pending = Math.max(0, total - completed);
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+        return {
+          dateStr,
+          total,
+          completed,
+          pending,
+          pct,
+          habitsTotal: scheduledHabits.length,
+          habitsCompleted: completedHabits.length,
+          missionTotal: scheduledMission.length,
+          missionCompleted: completedMission.length
+        };
+      }
+
+      function getWeekStats(weekId) {
+        const dates = getWeekDates(weekId);
+        const daily = dates.map(d => getDayStats(d));
+        const total = daily.reduce((s, d) => s + d.total, 0);
+        const completed = daily.reduce((s, d) => s + d.completed, 0);
+        const pending = Math.max(0, total - completed);
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        return { weekId, dates, daily, total, completed, pending, pct };
+      }
+
+      function calculateDailyStreak() {
+        let streak = 0;
+        let cursor = todayIST;
+        const todayStats = getDayStats(todayIST);
+        if (todayStats.completed === 0) {
+          cursor = addDays(todayIST, -1);
+        }
+        for (let i = 0; i < 365; i++) {
+          const stats = getDayStats(cursor);
+          if (stats.total > 0 && stats.completed > 0) {
+            streak++;
+            cursor = addDays(cursor, -1);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function getHabitConsistencyForWeek(weekId) {
+        const dates = getWeekDates(weekId);
+        return appState.habits
+          .filter(h => h.enabled)
+          .map(h => {
+            const scheduledDates = dates.filter(d => isHabitScheduledOnDate(h, d));
+            const doneCount = scheduledDates.filter(d => isHabitDoneOnDate(h.id, d)).length;
+            const totalCount = scheduledDates.length;
+            const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+            return { habit: h, doneCount, totalCount, pct };
+          })
+          .sort((a, b) => b.pct - a.pct || b.doneCount - a.doneCount);
+      }
+
+      function getAllTrackedWeeks() {
+        const set = new Set([currentWeekId, selectedWeekId]);
+        Object.keys(appState.completionsByDate).forEach(d => {
+          if (Object.keys(appState.completionsByDate[d] || {}).length > 0) {
+            set.add(getWeekId(d));
+          }
+        });
+        Object.keys(appState.reflections).forEach(w => set.add(w));
+        Object.keys(appState.weeklyMissions).forEach(w => set.add(w));
+        return Array.from(set).sort();
+      }
+
+      function sortHabitsByTier(list) {
+        return [...list].sort((a, b) => getTierMeta(a.tier).order - getTierMeta(b.tier).order);
+      }
+
+      /* =========================================================
+         4. INTELLIGENT QUESTION 3 → NEXT WEEK SPECIAL GOALS GENERATOR
+         (Never touches or alters Fixed Habits!)
+         ========================================================= */
+      function extractPrioritiesFromQ3(text) {
+        const cleaned = (text || '')
+          .replace(/\r/g, '\n')
+          .replace(/^[\s•\-*]+/gm, '')
+          .trim();
+        if (!cleaned) return [];
+
+        let body = cleaned
+          .replace(/^(my\s+)?(main|most important|top|primary|key)?\s*(goal|goals|focus|priority|priorities|mission)(\s+for)?(\s+next\s+week)?(\s+is|\s+are)?\s*[:\-]?\s*(to\s+)?/i, '')
+          .replace(/\.$/, '')
+          .trim();
+
+        let segments = body
+          .split(/\n|;|(?:\s+\d+\.\s+)|,\s*(?:and\s+)?|\s+and\s+|\s*&\s*/i)
+          .map(s => s.replace(/^(to\s+|also\s+|then\s+|finally\s+)/i, '').replace(/[.]+$/, '').trim())
+          .filter(s => s.length >= 3);
+
+        const seen = new Set();
+        const unique = [];
+        for (const seg of segments) {
+          const key = seg.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(seg);
+          }
+        }
+        return unique.slice(0, 5);
+      }
+
+      function buildDailyStepsForPriority(priorityText, includeSunday) {
+        const lower = priorityText.toLowerCase();
+        const cleanLabel = priorityText.charAt(0).toUpperCase() + priorityText.slice(1);
+
+        if (/(income\s*tax|tax|gst|accounting|deduction|assessment|slab)/i.test(lower)) {
+          const steps = [
+            { day: 0, title: `${cleanLabel} – study core concepts & rules (Unit 1)` },
+            { day: 1, title: `${cleanLabel} – solve 5 practical numerical problems` },
+            { day: 2, title: `${cleanLabel} – write concise formula & section notes` },
+            { day: 3, title: `${cleanLabel} – practice previous-year questions` },
+            { day: 4, title: `${cleanLabel} – revise exemptions & tricky cases` },
+            { day: 5, title: `${cleanLabel} – full weekly self-test & summary` }
+          ];
+          if (includeSunday) steps.push({ day: 6, title: `${cleanLabel} – light 15-min weekly recap` });
+          return steps;
+        }
+
+        if (/(botany|zoology|aquaculture|b\.?sc|notes|syllabus|chapter|study|exam|revision)/i.test(lower)) {
+          const subjectMatch = priorityText.match(/(botany|zoology|aquaculture|chemistry|physics|biology|b\.?sc\.?\s*[a-z]*)/i);
+          const subject = subjectMatch ? subjectMatch[0].replace(/\b\w/g, c => c.toUpperCase()) : cleanLabel;
+          const steps = [
+            { day: 0, title: `Complete ${subject} – Chapter 1 / Part 1 notes & key points` },
+            { day: 1, title: `Complete ${subject} – Chapter 2 / Part 2 notes` },
+            { day: 2, title: `Complete ${subject} – Chapter 3 & diagrams / summaries` },
+            { day: 3, title: `Finish pending sections of ${subject} & highlight key terms` },
+            { day: 4, title: `Active recall & short-answer practice for ${subject}` },
+            { day: 5, title: `Full weekly revision of ${subject} notes` }
+          ];
+          if (includeSunday) steps.push({ day: 6, title: `Final light review & organize ${subject} notes` });
+          return steps;
+        }
+
+        if (/(english|sentence|grammar|vocab|speaking|communication|writing)/i.test(lower)) {
+          const steps = [
+            { day: 0, title: `Learn 5 new English sentences & write them down` },
+            { day: 1, title: `Revise yesterday's English sentences & practice aloud` },
+            { day: 2, title: `Learn 5 new English sentences & check grammar usage` },
+            { day: 3, title: `Write a short paragraph using this week's English sentences` },
+            { day: 4, title: `Learn 5 new English sentences & 10-min speaking drill` },
+            { day: 5, title: `Revise all weekly English sentences & review weak spots` }
+          ];
+          if (includeSunday) steps.push({ day: 6, title: `Quick weekly English self-test & review` });
+          return steps;
+        }
+
+        if (/(premiere|after effects|capcut|video|edit|youtube|project|reel|cut|thumbnail|computer)/i.test(lower)) {
+          const projName = /(premiere)/i.test(lower)
+            ? 'Premiere Pro project'
+            : /(youtube)/i.test(lower)
+              ? 'YouTube project'
+              : cleanLabel;
+          const steps = [
+            { day: 0, title: `Work on ${projName} – outline, assets & rough cut (45 min)` },
+            { day: 1, title: `Continue ${projName} – timeline pacing & core edits (45 min)` },
+            { day: 2, title: `${projName} – audio cleanup, music & sound effects (45 min)` },
+            { day: 3, title: `${projName} – transitions, titles & color polish (45 min)` },
+            { day: 4, title: `${projName} – final review, fixes & render check (45 min)` },
+            { day: 5, title: `Export & finalize ${projName}` }
+          ];
+          if (includeSunday) steps.push({ day: 6, title: `Review completed ${projName} & note next improvements` });
+          return steps;
+        }
+
+        if (/(book|read|deep work|48 laws|atomic habits|pages)/i.test(lower)) {
+          const steps = [
+            { day: 0, title: `${cleanLabel} – read 15–20 pages & note 1 key takeaway` },
+            { day: 1, title: `${cleanLabel} – read 15–20 pages without distractions` },
+            { day: 2, title: `${cleanLabel} – read 15–20 pages & review highlights` },
+            { day: 3, title: `${cleanLabel} – read 15–20 pages & apply 1 concept` },
+            { day: 4, title: `${cleanLabel} – read 15–20 pages & summarize chapter` },
+            { day: 5, title: `${cleanLabel} – catch-up reading & review weekly notes` }
+          ];
+          if (includeSunday) steps.push({ day: 6, title: `Summarize top 3 lessons from ${cleanLabel}` });
+          return steps;
+        }
+
+        const steps = [
+          { day: 0, title: `${cleanLabel} – break into milestones & complete Step 1` },
+          { day: 1, title: `${cleanLabel} – focused execution block (45 min)` },
+          { day: 2, title: `${cleanLabel} – core progress block & clear blockers` },
+          { day: 3, title: `${cleanLabel} – deep work session on key deliverable` },
+          { day: 4, title: `${cleanLabel} – finalize main work & quality check` },
+          { day: 5, title: `${cleanLabel} – review, refine & wrap up` }
+        ];
+        if (includeSunday) steps.push({ day: 6, title: `${cleanLabel} – light weekly review` });
+        return steps;
+      }
+
+      function generateMissionTasksFromQ3(q3Text) {
+        const priorities = extractPrioritiesFromQ3(q3Text);
+        if (!priorities.length) return [];
+
+        const maxPerDay = Math.max(1, Math.min(5, Number(appState.settings.maxDailyMissionTasks) || 3));
+        const includeSunday = Boolean(appState.settings.includeSundayReviewTask);
+        const activePriorities = priorities.slice(0, maxPerDay);
+
+        const tasks = [];
+        activePriorities.forEach((prio, pIdx) => {
+          const steps = buildDailyStepsForPriority(prio, includeSunday);
+          steps.forEach(st => {
+            tasks.push({
+              id: uid('mt'),
+              title: st.title,
+              priority: prio,
+              priorityIndex: pIdx,
+              days: [st.day],
+              completedDates: {}
+            });
+          });
+        });
+
+        return tasks;
+      }
+
+      /* =========================================================
+         5. UI HELPERS (Toasts, Modals, Home Screen Shortcut, Theme)
+         ========================================================= */
+      function showToast(message, type = 'success') {
+        const root = document.getElementById('toast-root');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-red-500/15 border-red-500/40 text-red-400'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400';
+        el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-xl text-xs sm:text-sm font-medium fade-in ${colors}`;
+        el.style.backgroundColor = document.documentElement.classList.contains('dark') ? 'rgba(16, 19, 24, 0.96)' : 'rgba(255, 255, 255, 0.96)';
+        el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        root.appendChild(el);
+        if (window.lucide) window.lucide.createIcons();
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(6px)';
+          el.style.transition = 'all 0.2s ease';
+          setTimeout(() => el.remove(), 220);
+        }, 2800);
+      }
+
+      function openModal(htmlContent) {
+        const root = document.getElementById('modal-root');
+        const box = document.getElementById('modal-box');
+        box.innerHTML = htmlContent;
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+      }
+
+      document.getElementById('modal-root').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-root') closeModal();
+      });
+
+      function downloadStandaloneHtml() {
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Weekly-Reset-Life-OS.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Saved Weekly-Reset-Life-OS.html');
+        } catch (_) {
+          showToast('Could not download HTML file', 'error');
+        }
+      }
+
+      function openInstallShortcutModal() {
+        const hasNativePrompt = Boolean(deferredInstallPrompt);
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-[var(--text-primary)]">Add to Home Screen</h3>
+                <p class="text-[11px] text-emerald-500">Launch Weekly Reset like a native app</p>
+              </div>
+            </div>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div class="space-y-4">
+            ${hasNativePrompt ? `
+              <button id="trigger-native-install-btn" class="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Install App on Home Screen Now</span>
+              </button>
+            ` : ''}
+
+            <div class="p-3.5 rounded-xl surface-subtle space-y-2">
+              <div class="text-xs font-bold text-emerald-500 flex items-center gap-1.5">
+                <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Android (Chrome)
+              </div>
+              <ol class="text-xs text-[var(--text-secondary)] space-y-1.5 list-decimal list-inside leading-relaxed">
+                <li>Tap the <strong>three dots (⋮)</strong> menu in the top-right corner of Chrome.</li>
+                <li>Tap <strong>"Add to Home screen"</strong> (or <strong>"Install app"</strong>).</li>
+                <li>Tap <strong>Add</strong> — the Weekly Reset emerald icon will appear on your home screen.</li>
+              </ol>
+            </div>
+
+            <div class="p-3.5 rounded-xl surface-subtle space-y-2">
+              <div class="text-xs font-bold text-sky-400 flex items-center gap-1.5">
+                <i data-lucide="monitor" class="w-3.5 h-3.5"></i> Windows PC (Chrome / Edge)
+              </div>
+              <ol class="text-xs text-[var(--text-secondary)] space-y-1.5 list-decimal list-inside leading-relaxed">
+                <li>Click the <strong>Install icon</strong> in the address bar, or open menu <strong>(⋮) → Save and share → Create shortcut</strong>.</li>
+                <li>Check <strong>"Open as window"</strong> and click <strong>Create</strong> to pin it to your Desktop / Taskbar.</li>
+              </ol>
+            </div>
+
+            <div class="p-3.5 rounded-xl surface-subtle space-y-2">
+              <div class="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                <i data-lucide="apple" class="w-3.5 h-3.5"></i> iPhone / iPad (Safari)
+              </div>
+              <p class="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Tap the <strong>Share</strong> icon at the bottom → scroll down and tap <strong>"Add to Home Screen"</strong> → tap <strong>Add</strong>.
+              </p>
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border-subtle)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+              <button id="download-standalone-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold transition">
+                <i data-lucide="file-down" class="w-4 h-4"></i>
+                <span>Download Standalone App (.html)</span>
+              </button>
+              <button id="cancel-modal-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold surface-subtle text-[var(--text-secondary)]">Close</button>
+            </div>
+          </div>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('download-standalone-btn').addEventListener('click', downloadStandaloneHtml);
+
+        const nativeBtn = document.getElementById('trigger-native-install-btn');
+        if (nativeBtn && deferredInstallPrompt) {
+          nativeBtn.addEventListener('click', async () => {
+            try {
+              deferredInstallPrompt.prompt();
+              const choice = await deferredInstallPrompt.userChoice;
+              deferredInstallPrompt = null;
+              closeModal();
+              if (choice && choice.outcome === 'accepted') {
+                showToast('Weekly Reset added to Home Screen!');
+              }
+            } catch (_) {
+              showToast('Use Chrome menu → Add to Home screen', 'error');
+            }
+          });
+        }
+      }
+
+      function applyTheme(theme) {
+        const isDark = theme !== 'light';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.querySelectorAll('.theme-icon-moon').forEach(el => el.classList.toggle('hidden', !isDark));
+        document.querySelectorAll('.theme-icon-sun').forEach(el => el.classList.toggle('hidden', isDark));
+        document.querySelectorAll('.theme-label').forEach(el => {
+          el.textContent = isDark ? 'Dark Mode' : 'Light Mode';
+        });
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#08090c' : '#f6f8fa');
+      }
+
+      function toggleTheme() {
+        appState.settings.theme = appState.settings.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(appState.settings.theme);
+        persistState();
+        if (currentView === 'progress') renderCurrentView();
+      }
+
+      function destroyCharts() {
+        Object.values(chartInstances).forEach(ch => {
+          if (ch && typeof ch.destroy === 'function') ch.destroy();
+        });
+        chartInstances = {};
+      }
+
+      function getCategoryById(id) {
+        return appState.categories.find(c => c.id === id) || { id: 'cat_other', name: 'Other', color: '#64748b' };
+      }
+
+      function formatFrequencyLabel(habit) {
+        if (habit.frequency === 'daily') return 'Daily (Mon–Sun)';
+        if (habit.frequency === 'mon_sat') return 'Mon–Sat';
+        if (habit.frequency === 'weekdays') return 'Mon–Fri';
+        if (habit.frequency === 'sunday') return 'Sunday Only';
+        if (habit.frequency === 'weekends') return 'Sat–Sun';
+        if (Array.isArray(habit.days) && habit.days.length) {
+          return habit.days.map(i => DAY_SHORT[i]).join(', ');
+        }
+        return 'Custom';
+      }
+
+      function updateHeaderChrome() {
+        const nowIST = getISTNowParts();
+        todayIST = nowIST.dateStr;
+        currentWeekId = getWeekId(todayIST);
+
+        const clockEl = document.getElementById('sidebar-ist-clock');
+        const sideDateEl = document.getElementById('sidebar-ist-date');
+        const mobDateEl = document.getElementById('mobile-ist-date');
+        if (clockEl) clockEl.textContent = nowIST.timeStr;
+        if (sideDateEl) sideDateEl.textContent = formatHumanDate(todayIST, true);
+        if (mobDateEl) mobDateEl.textContent = formatHumanDate(todayIST, true);
+
+        const weekLabel = document.getElementById('active-week-label');
+        const weekBadge = document.getElementById('active-week-badge');
+        const jumpBtn = document.getElementById('jump-today-btn');
+        if (weekLabel) weekLabel.textContent = formatWeekRange(selectedWeekId);
+
+        const isCurrent = selectedWeekId === currentWeekId;
+        const isNext = selectedWeekId === addDays(currentWeekId, 7);
+        const isPast = selectedWeekId < currentWeekId;
+        if (weekBadge) {
+          weekBadge.textContent = isCurrent ? 'Current Week' : (isNext ? 'Next Week' : (isPast ? 'Past Week' : 'Future Week'));
+          weekBadge.className = `hidden sm:inline-flex text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+            isCurrent
+              ? 'bg-emerald-500/15 text-emerald-500'
+              : isNext
+                ? 'bg-blue-500/15 text-blue-400'
+                : 'bg-slate-500/15 text-[var(--text-muted)]'
+          }`;
+        }
+        if (jumpBtn) {
+          jumpBtn.classList.toggle('hidden', isCurrent);
+        }
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.nav === currentView);
+        });
+      }
+
+      /* =========================================================
+         6. VIEW 1: DASHBOARD
+         ========================================================= */
+      function renderDashboard() {
+        const nowIST = getISTNowParts();
+        const greeting = getGreetingByHour(nowIST.hour, appState.settings.userName);
+        const isSunday = getDayIndexMon0(todayIST) === 6;
+        const weekStats = getWeekStats(selectedWeekId);
+        const isViewingCurrentWeek = selectedWeekId === currentWeekId;
+        const focusDate = isViewingCurrentWeek ? todayIST : selectedWeekId;
+        const dayStats = getDayStats(focusDate);
+        const streak = calculateDailyStreak();
+        const activeMission = getMissionForWeek(selectedWeekId);
+
+        const radius = 58;
+        const circumference = 2 * Math.PI * radius;
+        const dashOffset = circumference - (weekStats.pct / 100) * circumference;
+
+        const scheduledHabits = sortHabitsByTier(appState.habits.filter(h => isHabitScheduledOnDate(h, focusDate)));
+        const pendingHabits = scheduledHabits.filter(h => !isHabitDoneOnDate(h.id, focusDate));
+        const completedHabits = scheduledHabits.filter(h => isHabitDoneOnDate(h.id, focusDate));
+
+        const missionTasksToday = getMissionTasksForDate(selectedWeekId, focusDate);
+        const pendingMission = missionTasksToday.filter(t => !(t.completedDates && t.completedDates[focusDate]));
+        const completedMission = missionTasksToday.filter(t => t.completedDates && t.completedDates[focusDate]);
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            ${isSunday && isViewingCurrentWeek ? `
+              <div class="surface-card emerald-glow border-emerald-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-transparent to-transparent">
+                <div class="flex items-start gap-3.5">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <div class="text-xs font-semibold uppercase tracking-wider text-emerald-500">It's Sunday — Light Schedule & Weekly Reset</div>
+                    <p class="text-sm text-[var(--text-primary)] mt-0.5">Your Monday–Saturday routine is paused today. Reflect on your week and set next week's special goals.</p>
+                  </div>
+                </div>
+                <button id="dash-go-reflection" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+                  Start Sunday Reset
+                </button>
+              </div>
+            ` : ''}
+
+            <!-- Hero Header + Weekly Progress Ring -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 surface-card p-6 flex flex-col justify-between relative overflow-hidden">
+                <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-emerald-500/5 blur-2xl pointer-events-none"></div>
+                <div>
+                  <div class="inline-flex items-center gap-2 text-xs font-medium text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full">
+                    <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i>
+                    <span>${escapeHtml(formatHumanDate(todayIST, true))}</span>
+                  </div>
+                  <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-[var(--text-primary)]">${escapeHtml(greeting)}</h2>
+                  <p class="mt-1.5 text-sm text-[var(--text-secondary)] italic">
+                    "${escapeHtml(appState.settings.motivationalLine || 'Your future is built by what you do today.')}"
+                  </p>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-[var(--border-subtle)]">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Weekly Special Goals (From Sunday Q3)</span>
+                    <button id="dash-edit-mission-btn" class="text-xs font-medium text-emerald-500 hover:underline">
+                      ${activeMission ? 'View Weekly Mission →' : 'Set via Sunday Reset →'}
+                    </button>
+                  </div>
+                  ${activeMission && activeMission.focusStatement ? `
+                    <p class="text-sm sm:text-base font-medium text-[var(--text-primary)] leading-relaxed">${escapeHtml(activeMission.focusStatement)}</p>
+                  ` : `
+                    <p class="text-sm text-[var(--text-muted)]">No weekly special goals set for ${escapeHtml(formatWeekRange(selectedWeekId))} yet. Your Fixed Habits stay active while Sunday Question 3 sets next week's special goals.</p>
+                  `}
+                </div>
+              </div>
+
+              <!-- Weekly Progress Ring Card -->
+              <div class="surface-card emerald-glow p-6 flex flex-col items-center justify-center text-center">
+                <div class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-3">Weekly Progress</div>
+                <div class="relative w-36 h-36 flex items-center justify-center">
+                  <svg class="w-36 h-36" viewBox="0 0 140 140" aria-label="Weekly progress ring">
+                    <circle cx="70" cy="70" r="${radius}" fill="none" stroke="var(--border-subtle)" stroke-width="10"></circle>
+                    <circle cx="70" cy="70" r="${radius}" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round"
+                      stroke-dasharray="${circumference}" stroke-dashoffset="${dashOffset}" class="progress-ring-circle"></circle>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <span class="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">${weekStats.pct}%</span>
+                    <span class="text-[11px] text-[var(--text-muted)]">${weekStats.completed}/${weekStats.total} done</span>
+                  </div>
+                </div>
+                <div class="mt-3 text-xs text-[var(--text-secondary)]">
+                  ${escapeHtml(formatWeekRange(selectedWeekId))}
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 KPI Stat Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="surface-card p-4 sm:p-5">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                  <span>${isViewingCurrentWeek ? "Today's Completed" : "Mon Completed"}</span>
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-500"></i>
+                </div>
+                <div class="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">${dayStats.completed}</div>
+                <div class="mt-1 text-xs text-emerald-500 font-medium">${dayStats.pct}% of ${dayStats.total} scheduled</div>
+              </div>
+
+              <div class="surface-card p-4 sm:p-5">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                  <span>${isViewingCurrentWeek ? "Today's Remaining" : "Mon Remaining"}</span>
+                  <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                <div class="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">${dayStats.pending}</div>
+                <div class="mt-1 text-xs text-[var(--text-muted)]">Ready to execute</div>
+              </div>
+
+              <div class="surface-card p-4 sm:p-5">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                  <span>Weekly Completion</span>
+                  <i data-lucide="trending-up" class="w-4 h-4 text-emerald-500"></i>
+                </div>
+                <div class="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">${weekStats.pct}%</div>
+                <div class="mt-2 w-full h-1.5 rounded-full bg-[var(--bg-card-subtle)] overflow-hidden">
+                  <div class="h-full rounded-full bg-emerald-500 progress-bar-fill" style="width:${weekStats.pct}%"></div>
+                </div>
+              </div>
+
+              <div class="surface-card p-4 sm:p-5">
+                <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                  <span>Daily Streak</span>
+                  <i data-lucide="flame" class="w-4 h-4 text-orange-400"></i>
+                </div>
+                <div class="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">${streak} <span class="text-sm font-medium text-[var(--text-muted)]">${streak === 1 ? 'day' : 'days'}</span></div>
+                <div class="mt-1 text-xs text-[var(--text-muted)]">Consistency builds momentum</div>
+              </div>
+            </div>
+
+            <!-- 7-Day Week Strip -->
+            <div class="surface-card p-4 sm:p-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 class="text-sm font-semibold text-[var(--text-primary)]">7-Day Schedule (Mon–Sat Fixed Routine • Sun Light & Reset)</h3>
+                <span class="text-xs text-[var(--text-muted)]">Click any day to open its checklist</span>
+              </div>
+              <div class="grid grid-cols-7 gap-2">
+                ${weekStats.daily.map((d, idx) => {
+                  const isToday = d.dateStr === todayIST;
+                  const isSun = idx === 6;
+                  return `
+                    <button data-jump-habit-date="${d.dateStr}" class="p-2.5 rounded-xl border text-center transition hover:border-emerald-500/50 ${
+                      isToday
+                        ? 'border-emerald-500 bg-emerald-500/10'
+                        : isSun
+                          ? 'border-emerald-500/20 bg-emerald-500/5'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-card-subtle)]'
+                    }">
+                      <div class="text-[11px] font-semibold ${isToday ? 'text-emerald-500' : (isSun ? 'text-emerald-400' : 'text-[var(--text-muted)]')}">${DAY_SHORT[idx]}</div>
+                      <div class="text-xs font-bold text-[var(--text-primary)] mt-0.5">${parseDateStr(d.dateStr).getUTCDate()}</div>
+                      <div class="mt-2 h-1.5 w-full rounded-full bg-black/20 dark:bg-white/10 overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full" style="width:${d.pct}%"></div>
+                      </div>
+                      <div class="mt-1 text-[10px] text-[var(--text-muted)]">${isSun ? 'Light' : `${d.pct}%`}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Today's Quick Execution Split: Pending vs Completed -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <!-- Pending -->
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <h3 class="text-sm font-semibold text-[var(--text-primary)]">${isViewingCurrentWeek ? "Today's Pending" : formatShortDate(focusDate) + " Pending"}</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full surface-subtle text-[var(--text-secondary)] font-medium">${pendingHabits.length + pendingMission.length}</span>
+                </div>
+
+                ${pendingHabits.length === 0 && pendingMission.length === 0 ? `
+                  <div class="py-8 text-center">
+                    <div class="w-11 h-11 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto mb-2.5">
+                      <i data-lucide="party-popper" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-sm font-medium text-[var(--text-primary)]">All scheduled tasks completed!</p>
+                    <p class="text-xs text-[var(--text-muted)] mt-1">Strong execution for ${escapeHtml(formatShortDate(focusDate))}.</p>
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    ${pendingMission.map(t => `
+                      <label class="flex items-start gap-3 p-3 rounded-xl border border-violet-500/30 bg-violet-500/5 hover:border-violet-500/50 cursor-pointer transition">
+                        <input type="checkbox" class="custom-checkbox mt-0.5" data-dash-mission="${t.id}" data-date="${focusDate}" />
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-medium text-[var(--text-primary)] leading-snug">${escapeHtml(t.title)}</div>
+                          <div class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-violet-400">
+                            <i data-lucide="target" class="w-3 h-3"></i> Weekly Special Goal
+                          </div>
+                        </div>
+                      </label>
+                    `).join('')}
+                    ${pendingHabits.map(h => {
+                      const cat = getCategoryById(h.categoryId);
+                      const tm = getTierMeta(h.tier);
+                      return `
+                        <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle ${tm.borderAccent} hover:border-[var(--border-strong)] cursor-pointer transition">
+                          <input type="checkbox" class="custom-checkbox mt-0.5" data-dash-habit="${h.id}" data-date="${focusDate}" />
+                          <div class="min-w-0 flex-1">
+                            <div class="text-sm font-medium text-[var(--text-primary)] leading-snug">${escapeHtml(h.title)}</div>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+                              <span class="px-2 py-0.5 rounded-md border font-semibold ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                              <span class="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]"><span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>${escapeHtml(cat.name)}</span>
+                            </div>
+                          </div>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+
+              <!-- Completed -->
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-sm font-semibold text-[var(--text-primary)]">${isViewingCurrentWeek ? "Today's Completed" : formatShortDate(focusDate) + " Completed"}</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">${completedHabits.length + completedMission.length}</span>
+                </div>
+
+                ${completedHabits.length === 0 && completedMission.length === 0 ? `
+                  <div class="py-8 text-center">
+                    <p class="text-sm text-[var(--text-muted)]">Nothing checked off yet. Start with Priority 1 or a Core Habit.</p>
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    ${completedMission.map(t => `
+                      <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle opacity-80 cursor-pointer transition">
+                        <input type="checkbox" checked class="custom-checkbox mt-0.5" data-dash-mission="${t.id}" data-date="${focusDate}" />
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-medium line-through text-[var(--text-muted)] leading-snug">${escapeHtml(t.title)}</div>
+                          <div class="mt-1 text-[10px] font-semibold uppercase tracking-wider text-violet-400">Weekly Special Goal</div>
+                        </div>
+                      </label>
+                    `).join('')}
+                    ${completedHabits.map(h => {
+                      const tm = getTierMeta(h.tier);
+                      return `
+                        <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle opacity-75 cursor-pointer transition">
+                          <input type="checkbox" checked class="custom-checkbox mt-0.5" data-dash-habit="${h.id}" data-date="${focusDate}" />
+                          <div class="min-w-0 flex-1">
+                            <div class="text-sm font-medium line-through text-[var(--text-muted)] leading-snug">${escapeHtml(h.title)}</div>
+                            <div class="mt-1 text-[11px] text-[var(--text-muted)]">${escapeHtml(tm.shortLabel)}</div>
+                          </div>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+
+        const reflBtn = document.getElementById('dash-go-reflection');
+        if (reflBtn) reflBtn.addEventListener('click', () => navigateTo('reflection'));
+
+        const editMissionBtn = document.getElementById('dash-edit-mission-btn');
+        if (editMissionBtn) editMissionBtn.addEventListener('click', () => navigateTo(activeMission ? 'mission' : 'reflection'));
+
+        container.querySelectorAll('[data-jump-habit-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedHabitDate = btn.dataset.jumpHabitDate;
+            navigateTo('habits');
+          });
+        });
+
+        container.querySelectorAll('[data-dash-habit]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            toggleHabitCompletion(cb.dataset.dashHabit, cb.dataset.date);
+            renderCurrentView();
+          });
+        });
+
+        container.querySelectorAll('[data-dash-mission]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            toggleMissionTaskCompletion(selectedWeekId, cb.dataset.dashMission, cb.dataset.date);
+            renderCurrentView();
+          });
+        });
+      }
+
+      /* =========================================================
+         7. VIEW 2: CUSTOMIZABLE DAILY HABIT TRACKER (4-TIER + SUNDAY)
+         ========================================================= */
+      function renderHabits() {
+        const weekDates = getWeekDates(selectedWeekId);
+        if (!weekDates.includes(selectedHabitDate)) {
+          selectedHabitDate = weekDates.includes(todayIST) ? todayIST : weekDates[0];
+        }
+
+        const isSelectedSunday = getDayIndexMon0(selectedHabitDate) === 6;
+        const q = habitSearchQuery.trim().toLowerCase();
+        const enabledHabits = appState.habits.filter(h => h.enabled);
+        const disabledHabits = appState.habits.filter(h => !h.enabled);
+
+        const matchesFilter = (h) => {
+          if (habitTierFilter !== 'all' && (h.tier || 'core') !== habitTierFilter) return false;
+          if (habitCategoryFilter !== 'all' && h.categoryId !== habitCategoryFilter) return false;
+          if (q && !h.title.toLowerCase().includes(q)) return false;
+          return true;
+        };
+
+        const scheduledForDay = sortHabitsByTier(enabledHabits.filter(h => isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
+        const unscheduledForDay = sortHabitsByTier(enabledHabits.filter(h => !isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
+
+        const pendingP1 = scheduledForDay.filter(h => h.tier === 'p1' && !isHabitDoneOnDate(h.id, selectedHabitDate));
+        const pendingCore = scheduledForDay.filter(h => (h.tier || 'core') === 'core' && !isHabitDoneOnDate(h.id, selectedHabitDate));
+        const pendingP2 = scheduledForDay.filter(h => h.tier === 'p2' && !isHabitDoneOnDate(h.id, selectedHabitDate));
+        const completedList = scheduledForDay.filter(h => isHabitDoneOnDate(h.id, selectedHabitDate));
+
+        const specialGoalsForDay = getMissionTasksForDate(selectedWeekId, selectedHabitDate);
+        const dayStats = getDayStats(selectedHabitDate);
+        const existingRefl = appState.reflections[selectedWeekId] || { q1: '', q2: '', q3: '' };
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Daily Habit Tracker</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                  <span class="text-emerald-500 font-semibold">${escapeHtml(formatHumanDate(selectedHabitDate, true))}</span> •
+                  ${isSelectedSunday ? 'Light Sunday Schedule + Weekly Reflection' : 'Mon–Sat Fixed Productivity System'}
+                </p>
+              </div>
+              <button id="add-habit-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>${isSelectedSunday ? 'Add Sunday Task' : 'Add New Task'}</span>
+              </button>
+            </div>
+
+            <!-- Date-wise 7-day Strip (Mon -> Sun) -->
+            <div class="surface-card p-3 sm:p-4">
+              <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+                ${weekDates.map((d, idx) => {
+                  const isSel = d === selectedHabitDate;
+                  const isToday = d === todayIST;
+                  const isSun = idx === 6;
+                  const st = getDayStats(d);
+                  return `
+                    <button data-select-date="${d}" class="p-2 sm:p-3 rounded-xl border text-center transition ${
+                      isSel
+                        ? 'border-emerald-500 bg-emerald-500/15 text-emerald-400'
+                        : isSun
+                          ? 'border-emerald-500/20 bg-emerald-500/5 hover:border-emerald-500/40'
+                          : 'border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] hover:border-[var(--border-strong)]'
+                    }">
+                      <div class="text-[10px] sm:text-xs font-semibold uppercase ${isSel ? 'text-emerald-400' : (isSun ? 'text-emerald-400' : 'text-[var(--text-muted)]')}">${DAY_SHORT[idx]}</div>
+                      <div class="text-sm sm:text-base font-bold text-[var(--text-primary)] mt-0.5">${parseDateStr(d).getUTCDate()}</div>
+                      <div class="text-[10px] mt-1 ${isToday ? 'text-emerald-500 font-semibold' : 'text-[var(--text-muted)]'}">
+                        ${isToday ? 'Today' : (isSun ? 'Reset' : `${st.completed}/${st.total}`)}
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Day Progress Bar -->
+              <div class="mt-4 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between gap-4">
+                <div class="flex-1">
+                  <div class="flex items-center justify-between text-xs mb-1.5">
+                    <span class="font-medium text-[var(--text-secondary)]">Scheduled tasks completed on ${escapeHtml(formatShortDate(selectedHabitDate))}</span>
+                    <span class="font-bold text-emerald-500">${dayStats.completed}/${dayStats.total} (${dayStats.pct}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[var(--bg-card-subtle)] overflow-hidden">
+                    <div class="h-full bg-emerald-500 rounded-full progress-bar-fill" style="width:${dayStats.pct}%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            ${isSelectedSunday ? `
+              <!-- Sunday Light Mode Info & Reflection Card -->
+              <div class="surface-card emerald-glow border-emerald-500/35 p-5 bg-gradient-to-r from-emerald-500/10 via-transparent to-transparent">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-500">
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                      <span>Sunday Light Mode</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">
+                      Your full Monday–Saturday routine is not forced on Sunday. Keep today light, customize any Sunday tasks you want below, and complete your 3-question Weekly Reflection.
+                    </p>
+                  </div>
+                  <button id="habits-open-sunday-reflection" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+                    Open Full Sunday Reset →
+                  </button>
+                </div>
+
+                <!-- Quick Inline Sunday 3-Question Preview -->
+                <div class="mt-4 pt-4 border-t border-[var(--border-subtle)] grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                  <div class="p-3 rounded-xl surface-subtle">
+                    <div class="font-semibold text-emerald-500 mb-1">1. What did I do right?</div>
+                    <p class="text-[var(--text-muted)] line-clamp-2">${escapeHtml(existingRefl.q1 || 'Not answered yet — click Open Full Sunday Reset.')}</p>
+                  </div>
+                  <div class="p-3 rounded-xl surface-subtle">
+                    <div class="font-semibold text-amber-400 mb-1">2. Where did I make mistakes?</div>
+                    <p class="text-[var(--text-muted)] line-clamp-2">${escapeHtml(existingRefl.q2 || 'Not answered yet.')}</p>
+                  </div>
+                  <div class="p-3 rounded-xl surface-subtle">
+                    <div class="font-semibold text-violet-400 mb-1">3. Next week's main focus?</div>
+                    <p class="text-[var(--text-primary)] line-clamp-2">${escapeHtml(existingRefl.q3 || 'Sets next week\'s Weekly Special Goals.')}</p>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Tier Filter & Search Bar -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-tier-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  habitTierFilter === 'all' ? 'bg-emerald-500 text-white' : 'surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }">All Tiers</button>
+                <button data-tier-filter="p1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  habitTierFilter === 'p1' ? 'bg-rose-500 text-white' : 'surface-card text-rose-400 hover:border-rose-500/40'
+                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'p1' ? 'bg-white' : 'bg-rose-500'}"></span>Priority 1</button>
+                <button data-tier-filter="core" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  habitTierFilter === 'core' ? 'bg-emerald-500 text-white' : 'surface-card text-emerald-500 hover:border-emerald-500/40'
+                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'core' ? 'bg-white' : 'bg-emerald-500'}"></span>Core Habits</button>
+                <button data-tier-filter="p2" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  habitTierFilter === 'p2' ? 'bg-sky-500 text-white' : 'surface-card text-sky-400 hover:border-sky-500/40'
+                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'p2' ? 'bg-white' : 'bg-sky-400'}"></span>Priority 2</button>
+              </div>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <select id="habit-cat-select" class="px-3 py-2 rounded-xl text-xs sm:text-sm">
+                  <option value="all" ${habitCategoryFilter === 'all' ? 'selected' : ''}>All Categories</option>
+                  ${appState.categories.map(cat => `<option value="${cat.id}" ${habitCategoryFilter === cat.id ? 'selected' : ''}>${escapeHtml(cat.name)}</option>`).join('')}
+                </select>
+                <div class="relative flex-1 sm:w-56">
+                  <i data-lucide="search" class="w-4 h-4 text-[var(--text-muted)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                  <input id="habit-search-input" type="text" value="${escapeHtml(habitSearchQuery)}" placeholder="Search tasks..." class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TIERED PENDING SECTIONS -->
+            ${pendingP1.length > 0 ? `
+              <div class="surface-card p-5 border-rose-500/25">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Priority 1 – Most Important (Study Priorities)</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 font-semibold">${pendingP1.length}</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${pendingP1.map(h => renderHabitRow(h, false)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${pendingCore.length > 0 ? `
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">${isSelectedSunday ? 'Sunday Custom Checklist' : 'Core Daily Habits'}</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">${pendingCore.length}</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${pendingCore.map(h => renderHabitRow(h, false)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${pendingP2.length > 0 ? `
+              <div class="surface-card p-5 border-sky-500/25">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Priority 2 – Skill Improvement</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 font-semibold">${pendingP2.length}</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${pendingP2.map(h => renderHabitRow(h, false)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${specialGoalsForDay.length > 0 ? `
+              <div class="surface-card p-5 border-violet-500/30">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekly Special Goals (From Sunday Q3)</h3>
+                  </div>
+                  <button id="habits-go-mission-link" class="text-xs font-semibold text-violet-400 hover:underline">Manage in Mission →</button>
+                </div>
+                <div class="space-y-2">
+                  ${specialGoalsForDay.map(t => {
+                    const isDone = Boolean(t.completedDates && t.completedDates[selectedHabitDate]);
+                    return `
+                      <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle border-l-2 border-l-violet-400 cursor-pointer transition">
+                        <input type="checkbox" ${isDone ? 'checked' : ''} data-habitview-mission="${t.id}" class="custom-checkbox mt-0.5" />
+                        <div class="min-w-0 flex-1">
+                          <div class="text-sm font-medium ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(t.title)}</div>
+                          ${t.priority ? `<div class="text-[11px] text-violet-400 mt-0.5">Focus: ${escapeHtml(t.priority)}</div>` : ''}
+                        </div>
+                      </label>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${pendingP1.length === 0 && pendingCore.length === 0 && pendingP2.length === 0 ? `
+              <div class="surface-card p-6 text-center">
+                <p class="text-sm font-medium text-[var(--text-primary)]">
+                  ${scheduledForDay.length === 0 ? 'No fixed tasks scheduled for this filter/day.' : 'All scheduled fixed tasks are completed for this date!'}
+                </p>
+              </div>
+            ` : ''}
+
+            <!-- Completed Habits Section -->
+            <div class="surface-card p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <h3 class="text-sm font-semibold text-[var(--text-primary)]">Completed Tasks</h3>
+                </div>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-medium">${completedList.length}</span>
+              </div>
+
+              ${completedList.length === 0 ? `
+                <div class="py-4 text-center text-xs sm:text-sm text-[var(--text-muted)]">No tasks marked complete yet on ${escapeHtml(formatShortDate(selectedHabitDate))}.</div>
+              ` : `
+                <div class="space-y-2.5">
+                  ${completedList.map(h => renderHabitRow(h, true)).join('')}
+                </div>
+              `}
+            </div>
+
+            ${unscheduledForDay.length > 0 ? `
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Not Scheduled on ${DAY_NAMES[getDayIndexMon0(selectedHabitDate)]} (${unscheduledForDay.length})</h3>
+                  <span class="text-[11px] text-[var(--text-muted)]">Excluded from today's %</span>
+                </div>
+                <div class="space-y-2">
+                  ${unscheduledForDay.map(h => renderHabitRow(h, false, true)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            ${disabledHabits.length > 0 ? `
+              <div class="surface-card p-5 opacity-85">
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Paused / Temporarily Disabled (${disabledHabits.length})</h3>
+                  <span class="text-[11px] text-[var(--text-muted)]">Excluded from analytics</span>
+                </div>
+                <div class="space-y-2">
+                  ${disabledHabits.map(h => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-xl surface-subtle">
+                      <div class="min-w-0">
+                        <div class="text-sm font-medium text-[var(--text-muted)] truncate">${escapeHtml(h.title)}</div>
+                        <div class="text-[11px] text-[var(--text-muted)]">${escapeHtml(getTierMeta(h.tier).shortLabel)} • ${escapeHtml(formatFrequencyLabel(h))}</div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-toggle-enable="${h.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">Enable</button>
+                        <button data-edit-habit="${h.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-white/5" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                        <button data-delete-habit="${h.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // Bind events
+        document.getElementById('add-habit-btn').addEventListener('click', () => {
+          openHabitModal(null, isSelectedSunday ? 'sunday' : 'mon_sat');
+        });
+
+        const sunReflBtn = document.getElementById('habits-open-sunday-reflection');
+        if (sunReflBtn) sunReflBtn.addEventListener('click', () => navigateTo('reflection'));
+
+        const goMissionLink = document.getElementById('habits-go-mission-link');
+        if (goMissionLink) goMissionLink.addEventListener('click', () => navigateTo('mission'));
+
+        container.querySelectorAll('[data-select-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedHabitDate = btn.dataset.selectDate;
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-tier-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            habitTierFilter = btn.dataset.tierFilter;
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        const catSel = document.getElementById('habit-cat-select');
+        if (catSel) {
+          catSel.addEventListener('change', (e) => {
+            habitCategoryFilter = e.target.value;
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        }
+
+        const searchEl = document.getElementById('habit-search-input');
+        if (searchEl) {
+          searchEl.addEventListener('input', (e) => {
+            habitSearchQuery = e.target.value;
+            renderHabits();
+            const refreshed = document.getElementById('habit-search-input');
+            if (refreshed) {
+              refreshed.focus();
+              refreshed.setSelectionRange(refreshed.value.length, refreshed.value.length);
+            }
+            if (window.lucide) window.lucide.createIcons();
+          });
+        }
+
+        container.querySelectorAll('[data-habit-check]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            toggleHabitCompletion(cb.dataset.habitCheck, selectedHabitDate);
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-habitview-mission]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            toggleMissionTaskCompletion(selectedWeekId, cb.dataset.habitviewMission, selectedHabitDate);
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-edit-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = appState.habits.find(x => x.id === btn.dataset.editHabit);
+            if (h) openHabitModal(h);
+          });
+        });
+
+        container.querySelectorAll('[data-toggle-enable]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = appState.habits.find(x => x.id === btn.dataset.toggleEnable);
+            if (h) {
+              h.enabled = !h.enabled;
+              persistState();
+              showToast(h.enabled ? `Enabled "${h.title}"` : `Paused "${h.title}"`);
+              renderCurrentView();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-delete-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const h = appState.habits.find(x => x.id === btn.dataset.deleteHabit);
+            if (!h) return;
+            openConfirmModal(
+              'Delete Task?',
+              `Are you sure you want to delete "${h.title}"?`,
+              'Delete Task',
+              () => {
+                appState.habits = appState.habits.filter(x => x.id !== h.id);
+                persistState();
+                showToast('Task deleted');
+                renderCurrentView();
+              }
+            );
+          });
+        });
+      }
+
+      function renderHabitRow(h, isDone, isUnscheduled = false) {
+        const cat = getCategoryById(h.categoryId);
+        const tm = getTierMeta(h.tier);
+        return `
+          <div class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl surface-subtle ${isDone ? '' : tm.borderAccent} hover:border-[var(--border-strong)] transition">
+            <div class="flex items-start gap-3 min-w-0 flex-1">
+              ${isUnscheduled ? `
+                <div class="w-[22px] h-[22px] rounded-md border border-dashed border-[var(--border-strong)] mt-0.5 shrink-0"></div>
+              ` : `
+                <input type="checkbox" ${isDone ? 'checked' : ''} data-habit-check="${h.id}" class="custom-checkbox mt-0.5" aria-label="Mark ${escapeHtml(h.title)}" />
+              `}
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-medium leading-snug ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(h.title)}</div>
+                <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/5">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>
+                    ${escapeHtml(cat.name)}
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <i data-lucide="repeat" class="w-3 h-3"></i>
+                    ${escapeHtml(formatFrequencyLabel(h))}
+                  </span>
+                  ${h.reminderTime ? `
+                    <span class="inline-flex items-center gap-1 text-emerald-500">
+                      <i data-lucide="bell" class="w-3 h-3"></i>
+                      ${escapeHtml(h.reminderTime)}
+                    </span>
+                  ` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-edit-habit="${h.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-black/10 dark:hover:bg-white/10" title="Edit task">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-toggle-enable="${h.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-amber-400 hover:bg-amber-500/10" title="Temporarily pause task">
+                <i data-lucide="pause-circle" class="w-3.5 h-3.5"></i>
+              </button>
+              <button data-delete-habit="${h.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10" title="Delete task">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      function openHabitModal(habit, defaultFreq = 'mon_sat') {
+        const isEdit = Boolean(habit);
+        const freq = habit ? habit.frequency : defaultFreq;
+        const tier = habit ? (habit.tier || 'core') : 'core';
+        const days = habit && Array.isArray(habit.days)
+          ? habit.days
+          : (defaultFreq === 'sunday' ? [6] : [0,1,2,3,4,5]);
+
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Edit Fixed Task / Habit' : 'Add New Task / Habit'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="habit-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Task / Habit Name</label>
+              <input id="hm-title" type="text" required value="${escapeHtml(habit ? habit.title : '')}" placeholder="e.g., Income Tax Study – Chapter 3" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level</label>
+                <select id="hm-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="p1" ${tier === 'p1' ? 'selected' : ''}>Priority 1 – Most Important</option>
+                  <option value="core" ${tier === 'core' ? 'selected' : ''}>Core Daily Habit</option>
+                  <option value="p2" ${tier === 'p2' ? 'selected' : ''}>Priority 2 – Skill Improvement</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Category</label>
+                <select id="hm-category" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  ${appState.categories.map(c => `<option value="${c.id}" ${habit && habit.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Weekly Schedule</label>
+              <select id="hm-frequency" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                <option value="mon_sat" ${freq === 'mon_sat' ? 'selected' : ''}>Monday to Saturday (Fixed Routine)</option>
+                <option value="daily" ${freq === 'daily' ? 'selected' : ''}>Every Day (Mon–Sun)</option>
+                <option value="sunday" ${freq === 'sunday' ? 'selected' : ''}>Sunday Only (Light Checklist)</option>
+                <option value="weekdays" ${freq === 'weekdays' ? 'selected' : ''}>Weekdays (Mon–Fri)</option>
+                <option value="weekends" ${freq === 'weekends' ? 'selected' : ''}>Weekends (Sat–Sun)</option>
+                <option value="custom" ${freq === 'custom' ? 'selected' : ''}>Custom Days</option>
+              </select>
+            </div>
+
+            <div id="hm-custom-days-wrap" class="${freq === 'custom' ? '' : 'hidden'}">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Choose Exact Days</label>
+              <div class="grid grid-cols-7 gap-1.5">
+                ${DAY_SHORT.map((d, i) => `
+                  <label class="cursor-pointer">
+                    <input type="checkbox" class="sr-only peer hm-day-cb" value="${i}" ${days.includes(i) ? 'checked' : ''} />
+                    <div class="py-2 rounded-lg text-center text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 transition">
+                      ${d}
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Optional Reminder Time (IST)</label>
+              <input id="hm-reminder" type="time" value="${escapeHtml(habit ? (habit.reminderTime || '') : '')}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm font-medium surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save Changes' : 'Add Task'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+        const freqSel = document.getElementById('hm-frequency');
+        const customWrap = document.getElementById('hm-custom-days-wrap');
+        freqSel.addEventListener('change', () => {
+          customWrap.classList.toggle('hidden', freqSel.value !== 'custom');
+        });
+
+        document.getElementById('habit-modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('hm-title').value.trim();
+          if (!title) return;
+          const selectedTier = document.getElementById('hm-tier').value;
+          const categoryId = document.getElementById('hm-category').value;
+          const frequency = freqSel.value;
+          const reminderTime = document.getElementById('hm-reminder').value || '';
+          let selectedDays = [0,1,2,3,4,5];
+          if (frequency === 'daily') selectedDays = [0,1,2,3,4,5,6];
+          else if (frequency === 'mon_sat') selectedDays = [0,1,2,3,4,5];
+          else if (frequency === 'weekdays') selectedDays = [0,1,2,3,4];
+          else if (frequency === 'sunday') selectedDays = [6];
+          else if (frequency === 'weekends') selectedDays = [5,6];
+          else if (frequency === 'custom') {
+            selectedDays = Array.from(document.querySelectorAll('.hm-day-cb:checked')).map(el => Number(el.value));
+            if (selectedDays.length === 0) selectedDays = [0,1,2,3,4,5];
+          }
+
+          if (isEdit) {
+            habit.title = title;
+            habit.tier = selectedTier;
+            habit.categoryId = categoryId;
+            habit.frequency = frequency;
+            habit.days = selectedDays;
+            habit.reminderTime = reminderTime;
+            showToast('Task updated');
+          } else {
+            appState.habits.push({
+              id: uid('hab'),
+              title,
+              tier: selectedTier,
+              categoryId,
+              frequency,
+              days: selectedDays,
+              enabled: true,
+              reminderTime
+            });
+            showToast('New task added');
+          }
+
+          persistState();
+          closeModal();
+          renderCurrentView();
+        });
+      }
+
+      /* =========================================================
+         8. VIEW 3: WEEKLY MISSION (WEEKLY SPECIAL GOALS)
+         ========================================================= */
+      function renderMission() {
+        const weekDates = getWeekDates(selectedWeekId);
+        const mission = getMissionForWeek(selectedWeekId);
+
+        let totalMissionTasks = 0;
+        let completedMissionTasks = 0;
+        if (mission && Array.isArray(mission.tasks)) {
+          weekDates.forEach((d, idx) => {
+            mission.tasks.forEach(t => {
+              if (Array.isArray(t.days) && t.days.includes(idx)) {
+                totalMissionTasks++;
+                if (t.completedDates && t.completedDates[d]) completedMissionTasks++;
+              }
+            });
+          });
+        }
+        const missionPct = totalMissionTasks > 0 ? Math.round((completedMissionTasks / totalMissionTasks) * 100) : 0;
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Weekly Special Goals</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                  Special goals for <span class="text-emerald-500 font-semibold">${escapeHtml(formatWeekRange(selectedWeekId))}</span> • Separate from your Fixed Habits.
+                </p>
+              </div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <button id="add-mission-task-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  <span>Add Special Goal</span>
+                </button>
+                <button id="edit-focus-stmt-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl surface-card hover:border-[var(--border-strong)] text-xs sm:text-sm font-medium text-[var(--text-primary)] transition">
+                  <i data-lucide="edit-3" class="w-4 h-4 text-emerald-500"></i>
+                  <span>Edit Focus</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="surface-card emerald-glow p-5 sm:p-6 border-violet-500/25">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex-1 min-w-0">
+                  <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-violet-400">
+                    <i data-lucide="target" class="w-3.5 h-3.5"></i>
+                    <span>This Week's Special Focus (From Sunday Q3)</span>
+                  </div>
+                  ${mission && mission.focusStatement ? `
+                    <p class="mt-2 text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-relaxed">${escapeHtml(mission.focusStatement)}</p>
+                  ` : `
+                    <p class="mt-2 text-sm text-[var(--text-muted)]">No weekly special goals defined yet. Complete Sunday Question 3 to generate realistic daily milestones — your Fixed Habits (Core, Priority 1, Priority 2) are never altered automatically.</p>
+                  `}
+                </div>
+                <div class="shrink-0 flex items-center gap-4 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] pt-3 md:pt-0 md:pl-6">
+                  <div>
+                    <div class="text-2xl font-extrabold text-emerald-500">${missionPct}%</div>
+                    <div class="text-xs text-[var(--text-muted)]">${completedMissionTasks}/${totalMissionTasks} special tasks</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${weekDates.map((d, dayIdx) => {
+                const dayTasks = getMissionTasksForDate(selectedWeekId, d);
+                const isToday = d === todayIST;
+                const isSun = dayIdx === 6;
+                const doneCnt = dayTasks.filter(t => t.completedDates && t.completedDates[d]).length;
+                return `
+                  <div class="surface-card p-4 sm:p-5 ${isToday ? 'border-emerald-500/50' : ''}">
+                    <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--border-subtle)]">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <h3 class="text-sm font-bold text-[var(--text-primary)]">${DAY_NAMES[dayIdx]}</h3>
+                          ${isToday ? '<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">Today</span>' : ''}
+                          ${isSun ? '<span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400">Light Day</span>' : ''}
+                        </div>
+                        <div class="text-xs text-[var(--text-muted)] mt-0.5">${escapeHtml(formatHumanDate(d, false))}</div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-semibold text-[var(--text-secondary)]">${doneCnt}/${dayTasks.length}</span>
+                        <button data-quick-add-day="${dayIdx}" class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)] hover:text-emerald-500" title="Add goal to ${DAY_NAMES[dayIdx]}">
+                          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+
+                    ${dayTasks.length === 0 ? `
+                      <p class="text-xs text-[var(--text-muted)] py-3 text-center">No special goals scheduled for ${DAY_NAMES[dayIdx]}.</p>
+                    ` : `
+                      <div class="space-y-2">
+                        ${dayTasks.map(t => {
+                          const isDone = Boolean(t.completedDates && t.completedDates[d]);
+                          return `
+                            <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl surface-subtle border-l-2 border-l-violet-400">
+                              <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                                <input type="checkbox" ${isDone ? 'checked' : ''} data-mt-check="${t.id}" data-mt-date="${d}" class="custom-checkbox mt-0.5" />
+                                <div class="min-w-0 flex-1">
+                                  <div class="text-xs sm:text-sm font-medium leading-snug ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(t.title)}</div>
+                                  ${t.priority ? `<div class="text-[10px] text-violet-400 mt-0.5 truncate">Goal: ${escapeHtml(t.priority)}</div>` : ''}
+                                </div>
+                              </label>
+                              <div class="flex items-center gap-0.5 shrink-0">
+                                <button data-mt-edit="${t.id}" class="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit task"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button data-mt-del="${t.id}" class="p-1 rounded text-[var(--text-muted)] hover:text-red-400" title="Delete task"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                              </div>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
+        document.getElementById('add-mission-task-btn').addEventListener('click', () => openMissionTaskModal(selectedWeekId, null, [0]));
+        document.getElementById('edit-focus-stmt-btn').addEventListener('click', () => openMissionFocusModal(selectedWeekId));
+
+        container.querySelectorAll('[data-quick-add-day]').forEach(btn => {
+          btn.addEventListener('click', () => openMissionTaskModal(selectedWeekId, null, [Number(btn.dataset.quickAddDay)]));
+        });
+
+        container.querySelectorAll('[data-mt-check]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            toggleMissionTaskCompletion(selectedWeekId, cb.dataset.mtCheck, cb.dataset.mtDate);
+            renderCurrentView();
+          });
+        });
+
+        container.querySelectorAll('[data-mt-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = getMissionForWeek(selectedWeekId);
+            const task = m && m.tasks.find(x => x.id === btn.dataset.mtEdit);
+            if (task) openMissionTaskModal(selectedWeekId, task, task.days);
+          });
+        });
+
+        container.querySelectorAll('[data-mt-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const m = getMissionForWeek(selectedWeekId);
+            if (!m) return;
+            m.tasks = m.tasks.filter(x => x.id !== btn.dataset.mtDel);
+            persistState();
+            showToast('Special goal removed');
+            renderCurrentView();
+          });
+        });
+      }
+
+      function ensureWeekMission(weekId) {
+        if (!appState.weeklyMissions[weekId]) {
+          appState.weeklyMissions[weekId] = {
+            weekId,
+            focusStatement: '',
+            sourceWeekId: null,
+            updatedAt: new Date().toISOString(),
+            tasks: []
+          };
+        }
+        return appState.weeklyMissions[weekId];
+      }
+
+      function openMissionFocusModal(weekId) {
+        const m = getMissionForWeek(weekId);
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">Weekly Focus Statement</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="focus-stmt-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Special Goals for ${escapeHtml(formatWeekRange(weekId))}</label>
+              <textarea id="focus-stmt-input" rows="4" class="w-full px-3.5 py-2.5 rounded-xl text-sm" placeholder="e.g., Complete B.Sc. Botany notes, revise Income Tax deductions, and finish Premiere Pro project.">${escapeHtml(m ? m.focusStatement : '')}</textarea>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2">
+              <button type="button" id="regen-from-focus-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">Save & Generate Goals</button>
+              <div class="flex items-center gap-2">
+                <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+                <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">Save Focus</button>
+              </div>
+            </div>
+          </form>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+        document.getElementById('focus-stmt-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const val = document.getElementById('focus-stmt-input').value.trim();
+          const mission = ensureWeekMission(weekId);
+          mission.focusStatement = val;
+          mission.updatedAt = new Date().toISOString();
+          persistState();
+          closeModal();
+          showToast('Weekly focus saved');
+          renderCurrentView();
+        });
+
+        document.getElementById('regen-from-focus-btn').addEventListener('click', () => {
+          const val = document.getElementById('focus-stmt-input').value.trim();
+          if (!val) {
+            showToast('Enter a focus statement first', 'error');
+            return;
+          }
+          const tasks = generateMissionTasksFromQ3(val);
+          const mission = ensureWeekMission(weekId);
+          mission.focusStatement = val;
+          mission.tasks = tasks;
+          mission.updatedAt = new Date().toISOString();
+          persistState();
+          closeModal();
+          showToast(`Generated ${tasks.length} special goals (Fixed Habits untouched)`);
+          renderCurrentView();
+        });
+      }
+
+      function openMissionTaskModal(weekId, task, defaultDays) {
+        const isEdit = Boolean(task);
+        const days = isEdit ? task.days : (defaultDays || [0]);
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Edit Weekly Special Goal' : 'Add Weekly Special Goal'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="mt-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Task Description</label>
+              <input id="mt-title" type="text" required value="${escapeHtml(isEdit ? task.title : '')}" placeholder="e.g., Complete Botany chapter 1" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Goal Tag (Optional)</label>
+              <input id="mt-priority" type="text" value="${escapeHtml(isEdit ? (task.priority || '') : '')}" placeholder="e.g., B.Sc. Notes" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Show on Days</label>
+              <div class="grid grid-cols-7 gap-1.5">
+                ${DAY_SHORT.map((d, i) => `
+                  <label class="cursor-pointer">
+                    <input type="checkbox" class="sr-only peer mt-day-cb" value="${i}" ${days.includes(i) ? 'checked' : ''} />
+                    <div class="py-2 rounded-lg text-center text-xs font-semibold border border-[var(--border-subtle)] bg-[var(--bg-card-subtle)] peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 transition">
+                      ${d}
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save Goal' : 'Add Goal'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+        document.getElementById('mt-modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('mt-title').value.trim();
+          const priority = document.getElementById('mt-priority').value.trim();
+          const selectedDays = Array.from(document.querySelectorAll('.mt-day-cb:checked')).map(el => Number(el.value));
+          if (!title) return;
+          if (selectedDays.length === 0) {
+            showToast('Select at least one day', 'error');
+            return;
+          }
+          const mission = ensureWeekMission(weekId);
+          if (isEdit) {
+            task.title = title;
+            task.priority = priority;
+            task.days = selectedDays;
+            showToast('Special goal updated');
+          } else {
+            mission.tasks.push({
+              id: uid('mt'),
+              title,
+              priority,
+              days: selectedDays,
+              completedDates: {}
+            });
+            showToast('Special goal added');
+          }
+          mission.updatedAt = new Date().toISOString();
+          persistState();
+          closeModal();
+          renderCurrentView();
+        });
+      }
+
+      /* =========================================================
+         9. VIEW 4: SUNDAY WEEKLY REFLECTION
+         ========================================================= */
+      function renderReflection() {
+        const sundayDate = addDays(selectedWeekId, 6);
+        const nextWeekId = addDays(selectedWeekId, 7);
+        const existing = appState.reflections[selectedWeekId] || {
+          weekId: selectedWeekId,
+          sundayDate,
+          q1: '',
+          q2: '',
+          q3: '',
+          updatedAt: null
+        };
+        const pastReflections = Object.values(appState.reflections)
+          .filter(r => r && (r.q1 || r.q2 || r.q3))
+          .sort((a, b) => b.weekId.localeCompare(a.weekId));
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div class="surface-card emerald-glow p-6 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-500">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Sunday Reset – Weekly Self Review</span>
+                  </div>
+                  <h2 class="mt-2 text-2xl sm:text-3xl font-bold text-[var(--text-primary)]">Reflect & Set Next Week's Special Goals</h2>
+                  <p class="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+                    Reviewing <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(formatWeekRange(selectedWeekId))}</span> • Sunday, ${escapeHtml(formatHumanDate(sundayDate, false))}
+                  </p>
+                </div>
+                <div class="text-xs text-[var(--text-muted)] surface-subtle px-3.5 py-2.5 rounded-xl shrink-0">
+                  <div class="font-semibold text-[var(--text-primary)]">Target Next Week</div>
+                  <div class="text-emerald-500 mt-0.5">${escapeHtml(formatWeekRange(nextWeekId))}</div>
+                </div>
+              </div>
+            </div>
+
+            <form id="reflection-form" class="space-y-5">
+              <div class="surface-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <label for="refl-q1" class="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    1. What did I do right this week?
+                  </label>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-500">Wins</span>
+                </div>
+                <textarea id="refl-q1" rows="5" placeholder="Write your wins, habits you kept, B.Sc. / Income Tax milestones, and moments you stayed disciplined..." class="w-full px-4 py-3 rounded-xl text-sm leading-relaxed resize-y">${escapeHtml(existing.q1)}</textarea>
+              </div>
+
+              <div class="surface-card p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <label for="refl-q2" class="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    2. Where did I make mistakes this week that I should improve next week?
+                  </label>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400">Lessons</span>
+                </div>
+                <textarea id="refl-q2" rows="5" placeholder="Be honest — where did distractions creep in, what slipped, and what concrete adjustment will fix it?" class="w-full px-4 py-3 rounded-xl text-sm leading-relaxed resize-y">${escapeHtml(existing.q2)}</textarea>
+              </div>
+
+              <div class="surface-card border-emerald-500/40 p-5 sm:p-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                  <label for="refl-q3" class="text-sm sm:text-base font-bold text-[var(--text-primary)]">
+                    3. What is my most important goal or focus for next week?
+                  </label>
+                  <span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-400 w-fit">
+                    <i data-lucide="wand-2" class="w-3 h-3"></i> Sets Next Week's Special Goals Only
+                  </span>
+                </div>
+                <p class="text-xs text-[var(--text-muted)] mb-3">
+                  Your Fixed Habits (Core, Priority 1, Priority 2) remain untouched. Question 3 creates next week's Weekly Special Goals separately.
+                </p>
+                <textarea id="refl-q3" rows="5" placeholder="Example: Finish B.Sc. Botany unit 3 notes, practice Income Tax numericals, and complete my Premiere Pro edit." class="w-full px-4 py-3 rounded-xl text-sm leading-relaxed resize-y">${escapeHtml(existing.q3)}</textarea>
+              </div>
+
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                <div class="text-xs text-[var(--text-muted)]">
+                  ${existing.updatedAt ? `Last saved: ${new Date(existing.updatedAt).toLocaleString('en-IN', { timeZone: IST_TZ })}` : 'Not saved yet for this week'}
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  <button type="submit" id="save-reflection-only-btn" class="px-4 py-2.5 rounded-xl surface-card hover:border-[var(--border-strong)] text-sm font-semibold text-[var(--text-primary)] transition">
+                    Save Reflection
+                  </button>
+                  <button type="button" id="save-and-generate-btn" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition shadow-lg shadow-emerald-500/20">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>Save & Generate Next Week's Special Goals</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <div class="surface-card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-[var(--text-primary)]">Previous Weekly Reflections</h3>
+                  <p class="text-xs text-[var(--text-muted)] mt-0.5">Every week's reflection is archived separately and never overwritten.</p>
+                </div>
+                <span class="text-xs px-2.5 py-1 rounded-full surface-subtle text-[var(--text-secondary)] font-medium">${pastReflections.length} saved</span>
+              </div>
+
+              ${pastReflections.length === 0 ? `
+                <div class="py-8 text-center text-sm text-[var(--text-muted)]">
+                  Your saved weekly reflections will appear here. Complete your first Sunday Reset above.
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  ${pastReflections.map(r => `
+                    <div class="p-4 rounded-xl surface-subtle border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition">
+                      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold text-emerald-500">${escapeHtml(formatWeekRange(r.weekId))}</span>
+                          <span class="text-[11px] text-[var(--text-muted)]">• Sunday, ${escapeHtml(formatHumanDate(r.sundayDate || addDays(r.weekId, 6), false))}</span>
+                        </div>
+                        <button data-open-refl-week="${r.weekId}" class="text-xs font-medium text-emerald-500 hover:underline">
+                          ${r.weekId === selectedWeekId ? 'Currently Viewing' : 'Open & Edit →'}
+                        </button>
+                      </div>
+                      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                          <div class="font-semibold text-[var(--text-secondary)] mb-1">1. Did Right</div>
+                          <p class="text-[var(--text-muted)] line-clamp-3">${escapeHtml(r.q1 || '—')}</p>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-[var(--text-secondary)] mb-1">2. Improve Next Week</div>
+                          <p class="text-[var(--text-muted)] line-clamp-3">${escapeHtml(r.q2 || '—')}</p>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-violet-400 mb-1">3. Next Week Special Goals</div>
+                          <p class="text-[var(--text-primary)] line-clamp-3">${escapeHtml(r.q3 || '—')}</p>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+
+        function saveCurrentReflection() {
+          const q1 = document.getElementById('refl-q1').value.trim();
+          const q2 = document.getElementById('refl-q2').value.trim();
+          const q3 = document.getElementById('refl-q3').value.trim();
+          appState.reflections[selectedWeekId] = {
+            weekId: selectedWeekId,
+            sundayDate,
+            q1,
+            q2,
+            q3,
+            updatedAt: new Date().toISOString()
+          };
+          persistState();
+          return { q1, q2, q3 };
+        }
+
+        document.getElementById('reflection-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          saveCurrentReflection();
+          showToast('Sunday reflection saved');
+          renderReflection();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        document.getElementById('save-and-generate-btn').addEventListener('click', () => {
+          const { q3 } = saveCurrentReflection();
+          if (!q3) {
+            showToast('Please answer Question 3 first to generate next week\'s special goals', 'error');
+            document.getElementById('refl-q3').focus();
+            return;
+          }
+          const generatedTasks = generateMissionTasksFromQ3(q3);
+          if (!generatedTasks.length) {
+            showToast('Write at least one clear goal in Question 3', 'error');
+            return;
+          }
+          openGeneratedPlanPreviewModal(nextWeekId, q3, generatedTasks);
+        });
+
+        container.querySelectorAll('[data-open-refl-week]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedWeekId = btn.dataset.openReflWeek;
+            updateHeaderChrome();
+            renderReflection();
+            if (window.lucide) window.lucide.createIcons();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+      }
+
+      function openGeneratedPlanPreviewModal(targetWeekId, focusStatement, generatedTasks) {
+        const existingMission = appState.weeklyMissions[targetWeekId];
+        const hasExistingTasks = existingMission && existingMission.tasks && existingMission.tasks.length > 0;
+        const extractedPriorities = extractPrioritiesFromQ3(focusStatement);
+
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-lg font-bold text-[var(--text-primary)]">Next Week's Special Goals</h3>
+              <p class="text-xs text-emerald-500 mt-0.5">${escapeHtml(formatWeekRange(targetWeekId))} • Fixed Habits remain untouched</p>
+            </div>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+
+          <div class="p-3 rounded-xl surface-subtle mb-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Detected Special Goals from Question 3</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${extractedPriorities.map(p => `<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-violet-500/15 text-violet-400">${escapeHtml(p)}</span>`).join('')}
+            </div>
+          </div>
+
+          <div class="max-h-72 overflow-y-auto space-y-2 pr-1 mb-4">
+            ${DAY_NAMES.map((dayName, idx) => {
+              const items = generatedTasks.filter(t => t.days.includes(idx));
+              if (!items.length) return '';
+              return `
+                <div class="p-3 rounded-xl surface-subtle">
+                  <div class="text-xs font-bold text-emerald-500 mb-1.5">${dayName} • ${escapeHtml(formatShortDate(addDays(targetWeekId, idx)))}</div>
+                  <ul class="space-y-1">
+                    ${items.map(it => `<li class="text-xs text-[var(--text-primary)] flex items-start gap-2"><span class="text-violet-400 mt-0.5">•</span><span>${escapeHtml(it.title)}</span></li>`).join('')}
+                  </ul>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          ${hasExistingTasks ? `
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 mb-4">
+              Next week already has ${existingMission.tasks.length} special goal(s). Choose whether to append or replace next week's special goals (previous weeks & fixed habits are never touched).
+            </div>
+          ` : ''}
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button id="cancel-modal-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+            ${hasExistingTasks ? `
+              <button id="append-plan-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">Append</button>
+            ` : ''}
+            <button id="confirm-plan-btn" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">
+              ${hasExistingTasks ? 'Replace Next Week\'s Special Goals' : 'Apply to Next Week & Open'}
+            </button>
+          </div>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+        function applyPlan(mode) {
+          const prev = appState.weeklyMissions[targetWeekId];
+          appState.weeklyMissions[targetWeekId] = {
+            weekId: targetWeekId,
+            focusStatement,
+            sourceWeekId: selectedWeekId,
+            updatedAt: new Date().toISOString(),
+            tasks: mode === 'append' && prev ? [...prev.tasks, ...generatedTasks] : generatedTasks
+          };
+          persistState();
+          closeModal();
+          selectedWeekId = targetWeekId;
+          showToast(`Created ${generatedTasks.length} special goals for ${formatWeekRange(targetWeekId)}`);
+          navigateTo('mission');
+        }
+
+        document.getElementById('confirm-plan-btn').addEventListener('click', () => applyPlan('replace'));
+        const appendBtn = document.getElementById('append-plan-btn');
+        if (appendBtn) appendBtn.addEventListener('click', () => applyPlan('append'));
+      }
+
+      /* =========================================================
+         10. VIEW 5: PROGRESS & HISTORY ANALYTICS
+         ========================================================= */
+      function renderProgress() {
+        destroyCharts();
+        const weekStats = getWeekStats(selectedWeekId);
+        const habitConsistency = getHabitConsistencyForWeek(selectedWeekId);
+        const trackedWeeks = getAllTrackedWeeks();
+        const weekHistory = trackedWeeks.map(wId => {
+          const st = getWeekStats(wId);
+          const m = getMissionForWeek(wId);
+          const r = appState.reflections[wId];
+          return { weekId: wId, stats: st, mission: m, hasReflection: Boolean(r && (r.q1 || r.q2 || r.q3)) };
+        });
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Progress & History</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                Accurate analytics for <span class="text-emerald-500 font-semibold">${escapeHtml(formatWeekRange(selectedWeekId))}</span> • Disabled & unscheduled tasks excluded.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="surface-card p-5">
+                <div class="text-xs text-[var(--text-muted)]">Weekly Completion</div>
+                <div class="mt-2 text-3xl font-extrabold text-emerald-500">${weekStats.pct}%</div>
+                <div class="mt-1 text-[11px] text-[var(--text-muted)]">Completed ÷ Scheduled × 100</div>
+              </div>
+              <div class="surface-card p-5">
+                <div class="text-xs text-[var(--text-muted)]">Total Scheduled Tasks</div>
+                <div class="mt-2 text-3xl font-bold text-[var(--text-primary)]">${weekStats.total}</div>
+                <div class="mt-1 text-[11px] text-[var(--text-muted)]">Active Mon–Sun items</div>
+              </div>
+              <div class="surface-card p-5">
+                <div class="text-xs text-[var(--text-muted)]">Completed Tasks</div>
+                <div class="mt-2 text-3xl font-bold text-emerald-500">${weekStats.completed}</div>
+                <div class="mt-1 text-[11px] text-[var(--text-muted)]">Verified check-offs</div>
+              </div>
+              <div class="surface-card p-5">
+                <div class="text-xs text-[var(--text-muted)]">Pending Tasks</div>
+                <div class="mt-2 text-3xl font-bold text-amber-400">${weekStats.pending}</div>
+                <div class="mt-1 text-[11px] text-[var(--text-muted)]">Remaining this week</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Daily Completion Rate (Mon → Sun)</h3>
+                  <span class="text-xs text-[var(--text-muted)]">% completed</span>
+                </div>
+                <div class="relative h-64">
+                  <canvas id="daily-chart"></canvas>
+                </div>
+              </div>
+
+              <div class="surface-card p-5">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekly Performance History</h3>
+                  <span class="text-xs text-[var(--text-muted)]">${weekHistory.length} week(s)</span>
+                </div>
+                <div class="relative h-64">
+                  <canvas id="history-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="surface-card p-5 sm:p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm sm:text-base font-bold text-[var(--text-primary)]">Most Consistent Fixed Tasks</h3>
+                <span class="text-xs text-[var(--text-muted)]">${escapeHtml(formatWeekRange(selectedWeekId))}</span>
+              </div>
+              ${habitConsistency.length === 0 ? `
+                <p class="text-sm text-[var(--text-muted)] py-4 text-center">No active habits scheduled this week.</p>
+              ` : `
+                <div class="space-y-3.5">
+                  ${habitConsistency.map(item => {
+                    const tm = getTierMeta(item.habit.tier);
+                    return `
+                      <div>
+                        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background:${tm.dotColor}"></span>
+                            <span class="font-medium text-[var(--text-primary)] truncate">${escapeHtml(item.habit.title)}</span>
+                            <span class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded border ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                          </div>
+                          <span class="font-semibold text-emerald-500 shrink-0">${item.doneCount}/${item.totalCount} (${item.pct}%)</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-[var(--bg-card-subtle)] overflow-hidden">
+                          <div class="h-full rounded-full bg-emerald-500 progress-bar-fill" style="width:${item.pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <div class="surface-card p-5 sm:p-6">
+              <h3 class="text-sm sm:text-base font-bold text-[var(--text-primary)] mb-4">All Tracked Weeks</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-[var(--border-subtle)] text-[var(--text-muted)] text-[11px] uppercase tracking-wider">
+                      <th class="py-2.5 pr-4">Week</th>
+                      <th class="py-2.5 pr-4">Completion</th>
+                      <th class="py-2.5 pr-4">Special Goals Focus</th>
+                      <th class="py-2.5 pr-4">Reflection</th>
+                      <th class="py-2.5 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border-subtle)]">
+                    ${[...weekHistory].reverse().map(row => `
+                      <tr class="${row.weekId === selectedWeekId ? 'bg-emerald-500/5' : ''}">
+                        <td class="py-3 pr-4 font-medium text-[var(--text-primary)] whitespace-nowrap">${escapeHtml(formatWeekRange(row.weekId))}</td>
+                        <td class="py-3 pr-4 whitespace-nowrap">
+                          <span class="font-bold text-emerald-500">${row.stats.pct}%</span>
+                          <span class="text-xs text-[var(--text-muted)] ml-1">(${row.stats.completed}/${row.stats.total})</span>
+                        </td>
+                        <td class="py-3 pr-4 text-[var(--text-secondary)] max-w-xs truncate">${escapeHtml((row.mission && row.mission.focusStatement) || '—')}</td>
+                        <td class="py-3 pr-4 whitespace-nowrap">
+                          ${row.hasReflection
+                            ? '<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-500/15 text-emerald-500 font-medium">Saved</span>'
+                            : '<span class="text-xs text-[var(--text-muted)]">—</span>'}
+                        </td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                          <button data-inspect-week="${row.weekId}" class="text-xs font-semibold text-emerald-500 hover:underline">Inspect</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const isDark = document.documentElement.classList.contains('dark');
+        const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.07)';
+        const tickColor = isDark ? '#94a3b8' : '#64748b';
+
+        if (window.Chart) {
+          const dailyCtx = document.getElementById('daily-chart');
+          if (dailyCtx) {
+            chartInstances.daily = new Chart(dailyCtx, {
+              type: 'bar',
+              data: {
+                labels: DAY_SHORT,
+                datasets: [{
+                  label: 'Completion %',
+                  data: weekStats.daily.map(d => d.pct),
+                  backgroundColor: weekStats.daily.map(d => d.dateStr === todayIST ? '#34d399' : '#10b981'),
+                  borderRadius: 8,
+                  maxBarThickness: 36
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) => {
+                        const d = weekStats.daily[ctx.dataIndex];
+                        return `${d.pct}% (${d.completed}/${d.total} tasks)`;
+                      }
+                    }
+                  }
+                },
+                scales: {
+                  y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, callback: v => v + '%' } },
+                  x: { grid: { display: false }, ticks: { color: tickColor } }
+                }
+              }
+            });
+          }
+
+          const histCtx = document.getElementById('history-chart');
+          if (histCtx) {
+            const recent = weekHistory.slice(-8);
+            chartInstances.history = new Chart(histCtx, {
+              type: 'line',
+              data: {
+                labels: recent.map(r => formatShortDate(r.weekId)),
+                datasets: [{
+                  label: 'Weekly %',
+                  data: recent.map(r => r.stats.pct),
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                  fill: true,
+                  tension: 0.35,
+                  pointRadius: 4,
+                  pointBackgroundColor: '#10b981'
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                  y: { beginAtZero: true, max: 100, grid: { color: gridColor }, ticks: { color: tickColor, callback: v => v + '%' } },
+                  x: { grid: { display: false }, ticks: { color: tickColor } }
+                }
+              }
+            });
+          }
+        }
+
+        container.querySelectorAll('[data-inspect-week]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedWeekId = btn.dataset.inspectWeek;
+            updateHeaderChrome();
+            renderProgress();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+      }
+
+      /* =========================================================
+         11. VIEW 6: SETTINGS & PERSONAL CUSTOMIZATION
+         ========================================================= */
+      function renderSettings() {
+        const notifSupported = typeof window.Notification !== 'undefined';
+        const notifPerm = notifSupported ? window.Notification.permission : 'unsupported';
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Settings & Customization</h2>
+              <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">Personalize your Life OS, home screen shortcut, categories, and local backups.</p>
+            </div>
+
+            <!-- Home Screen Shortcut Card -->
+            <div class="surface-card emerald-glow border-emerald-500/35 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="smartphone" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Add to Home Screen (App Shortcut)</h3>
+                  <p class="text-xs text-[var(--text-secondary)] mt-0.5">Launch Weekly Reset directly from your phone or desktop home screen with a single tap.</p>
+                </div>
+              </div>
+              <button id="settings-open-install-btn" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shrink-0 transition">
+                Setup Home Shortcut
+              </button>
+            </div>
+
+            <!-- Profile & Appearance -->
+            <div class="surface-card p-5 sm:p-6 space-y-4">
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Profile & Appearance</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Your Name (Dashboard Greeting)</label>
+                  <input id="set-username" type="text" value="${escapeHtml(appState.settings.userName)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Motivational Line</label>
+                  <input id="set-quote" type="text" value="${escapeHtml(appState.settings.motivationalLine)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm text-[var(--text-secondary)]">Theme:</span>
+                  <button id="set-theme-dark" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${appState.settings.theme === 'dark' ? 'bg-emerald-500 text-white' : 'surface-subtle text-[var(--text-secondary)]'}">Dark (Obsidian)</button>
+                  <button id="set-theme-light" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${appState.settings.theme === 'light' ? 'bg-emerald-500 text-white' : 'surface-subtle text-[var(--text-secondary)]'}">Light</button>
+                </div>
+                <button id="save-profile-settings-btn" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold">Save Profile</button>
+              </div>
+            </div>
+
+            <!-- Categories Management -->
+            <div class="surface-card p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Habit Categories</h3>
+                  <p class="text-xs text-[var(--text-muted)] mt-0.5">Create, rename, or remove categories anytime.</p>
+                </div>
+                <button id="add-category-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Category
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${appState.categories.map(c => `
+                  <div class="flex items-center justify-between gap-2 p-3 rounded-xl surface-subtle">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.color}"></span>
+                      <span class="text-sm font-medium text-[var(--text-primary)] truncate">${escapeHtml(c.name)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-rename-cat="${c.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Rename"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      ${c.id !== 'cat_other' ? `<button data-delete-cat="${c.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Weekly Planning & Reminders Preferences -->
+            <div class="surface-card p-5 sm:p-6 space-y-4">
+              <h3 class="text-sm font-bold text-[var(--text-primary)]">Weekly Planning & Reminder Preferences</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Max Special Goals Expanded per Day (Sunday Q3)</label>
+                  <select id="set-max-daily" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                    ${[2,3,4,5].map(n => `<option value="${n}" ${Number(appState.settings.maxDailyMissionTasks) === n ? 'selected' : ''}>Up to ${n} realistic tasks / day</option>`).join('')}
+                  </select>
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl surface-subtle">
+                  <div>
+                    <div class="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Include Sunday light review tasks</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">Adds a gentle wrap-up step on Sundays</div>
+                  </div>
+                  <input id="set-sun-review" type="checkbox" class="custom-checkbox" ${appState.settings.includeSundayReviewTask ? 'checked' : ''} />
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl surface-subtle">
+                  <div>
+                    <div class="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Include Weekly Special Goals in Progress %</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">Combines fixed habits + special goals in analytics</div>
+                  </div>
+                  <input id="set-incl-mission" type="checkbox" class="custom-checkbox" ${appState.settings.includeMissionInAnalytics ? 'checked' : ''} />
+                </div>
+                <div class="flex items-center justify-between p-3.5 rounded-xl surface-subtle">
+                  <div>
+                    <div class="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Browser Reminders</div>
+                    <div class="text-[11px] text-[var(--text-muted)]">Status: ${escapeHtml(notifPerm)}</div>
+                  </div>
+                  <button id="enable-reminders-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${appState.settings.remindersEnabled ? 'bg-emerald-500 text-white' : 'bg-emerald-500/15 text-emerald-500'}">
+                    ${appState.settings.remindersEnabled ? 'Enabled' : 'Enable'}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Data Storage, Backup & Restore -->
+            <div class="surface-card p-5 sm:p-6 space-y-4">
+              <div>
+                <h3 class="text-sm font-bold text-[var(--text-primary)]">Local Storage, Backup & Restore</h3>
+                <p class="text-xs text-[var(--text-muted)] mt-1 leading-relaxed">
+                  All habits, reflections, and weekly goals are saved locally in your browser (IndexedDB + localStorage) and are not sent to any third-party server. Note that browser storage is not encrypted and stays on this device/browser profile — export a JSON backup regularly to keep a safe copy.
+                </p>
+              </div>
+              <div class="flex flex-wrap items-center gap-3">
+                <button id="export-json-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold transition">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>Export JSON Backup</span>
+                </button>
+                <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl surface-subtle hover:border-[var(--border-strong)] text-xs sm:text-sm font-semibold text-[var(--text-primary)] cursor-pointer transition">
+                  <i data-lucide="upload" class="w-4 h-4 text-emerald-500"></i>
+                  <span>Import / Restore JSON</span>
+                  <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+                </label>
+                <button id="reset-defaults-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs sm:text-sm font-semibold transition ml-auto">
+                  <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                  <span>Reset All Data</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('settings-open-install-btn').addEventListener('click', openInstallShortcutModal);
+
+        document.getElementById('save-profile-settings-btn').addEventListener('click', () => {
+          appState.settings.userName = document.getElementById('set-username').value.trim() || 'Divyanshu';
+          appState.settings.motivationalLine = document.getElementById('set-quote').value.trim() || 'Your future is built by what you do today.';
+          persistState();
+          showToast('Profile settings saved');
+        });
+
+        document.getElementById('set-theme-dark').addEventListener('click', () => {
+          appState.settings.theme = 'dark';
+          applyTheme('dark');
+          persistState();
+          renderSettings();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        document.getElementById('set-theme-light').addEventListener('click', () => {
+          appState.settings.theme = 'light';
+          applyTheme('light');
+          persistState();
+          renderSettings();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        document.getElementById('set-max-daily').addEventListener('change', (e) => {
+          appState.settings.maxDailyMissionTasks = Number(e.target.value);
+          persistState();
+          showToast('Planning preference updated');
+        });
+
+        document.getElementById('set-sun-review').addEventListener('change', (e) => {
+          appState.settings.includeSundayReviewTask = e.target.checked;
+          persistState();
+        });
+
+        document.getElementById('set-incl-mission').addEventListener('change', (e) => {
+          appState.settings.includeMissionInAnalytics = e.target.checked;
+          persistState();
+          showToast('Analytics preference updated');
+        });
+
+        document.getElementById('enable-reminders-btn').addEventListener('click', async () => {
+          if (!notifSupported) {
+            showToast('Browser notifications are not supported in this environment', 'error');
+            return;
+          }
+          if (appState.settings.remindersEnabled) {
+            appState.settings.remindersEnabled = false;
+            persistState();
+            showToast('Reminders paused');
+            renderSettings();
+            if (window.lucide) window.lucide.createIcons();
+            return;
+          }
+          try {
+            const res = await window.Notification.requestPermission();
+            if (res === 'granted') {
+              appState.settings.remindersEnabled = true;
+              persistState();
+              showToast('Browser reminders enabled');
+            } else {
+              showToast('Notification permission was not granted', 'error');
+            }
+          } catch (_) {
+            showToast('Could not request notification permission here', 'error');
+          }
+          renderSettings();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        document.getElementById('add-category-btn').addEventListener('click', () => openCategoryModal(null));
+
+        container.querySelectorAll('[data-rename-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cat = appState.categories.find(c => c.id === btn.dataset.renameCat);
+            if (cat) openCategoryModal(cat);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-cat]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cat = appState.categories.find(c => c.id === btn.dataset.deleteCat);
+            if (!cat) return;
+            openConfirmModal(
+              'Delete Category?',
+              `Delete "${cat.name}"? Any habits in this category will be moved to "Other".`,
+              'Delete Category',
+              () => {
+                appState.habits.forEach(h => {
+                  if (h.categoryId === cat.id) h.categoryId = 'cat_other';
+                });
+                appState.categories = appState.categories.filter(c => c.id !== cat.id);
+                persistState();
+                showToast('Category deleted');
+                renderCurrentView();
+              }
+            );
+          });
+        });
+
+        document.getElementById('export-json-btn').addEventListener('click', () => {
+          try {
+            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `weekly-reset-backup-${todayIST}.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('JSON backup exported');
+          } catch (_) {
+            showToast('Export failed', 'error');
+          }
+        });
+
+        document.getElementById('import-json-input').addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              if (!parsed || !Array.isArray(parsed.habits)) {
+                showToast('Invalid backup file format', 'error');
+                return;
+              }
+              openConfirmModal(
+                'Restore JSON Backup?',
+                `This will replace your current data with ${parsed.habits.length} tasks, ${Object.keys(parsed.reflections || {}).length} reflections, and ${Object.keys(parsed.weeklyMissions || {}).length} weekly special goal plans.`,
+                'Restore Backup',
+                () => {
+                  const def = createDefaultState();
+                  appState = {
+                    ...def,
+                    ...parsed,
+                    settings: { ...def.settings, ...(parsed.settings || {}) }
+                  };
+                  applyTheme(appState.settings.theme);
+                  persistState();
+                  showToast('Backup restored successfully');
+                  renderCurrentView();
+                }
+              );
+            } catch (_) {
+              showToast('Could not parse JSON file', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+          openConfirmModal(
+            'Reset All Data?',
+            'This will restore your Fixed Weekly Productivity System defaults and clear saved completions, reflections, and special goals.',
+            'Reset Everything',
+            () => {
+              appState = createDefaultState();
+              applyTheme(appState.settings.theme);
+              persistState();
+              showToast('Reset to Fixed Weekly Productivity defaults');
+              renderCurrentView();
+            }
+          );
+        });
+      }
+
+      function openCategoryModal(cat) {
+        const isEdit = Boolean(cat);
+        const swatches = ['#10b981', '#f43f5e', '#38bdf8', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#64748b'];
+        const chosenColor = isEdit ? cat.color : '#10b981';
+
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Rename Category' : 'New Category'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="cat-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Category Name</label>
+              <input id="cm-name" type="text" required value="${escapeHtml(isEdit ? cat.name : '')}" placeholder="e.g., Content Creation" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Accent Color</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${swatches.map(c => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="cm-color" value="${c}" class="sr-only peer" ${chosenColor === c ? 'checked' : ''} />
+                    <div class="w-7 h-7 rounded-full border-2 border-transparent peer-checked:border-white peer-checked:scale-110 transition" style="background:${c}"></div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save' : 'Create'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('cat-modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('cm-name').value.trim();
+          const colorEl = document.querySelector('input[name="cm-color"]:checked');
+          const color = colorEl ? colorEl.value : '#10b981';
+          if (!name) return;
+          if (isEdit) {
+            cat.name = name;
+            cat.color = color;
+            showToast('Category updated');
+          } else {
+            appState.categories.push({ id: uid('cat'), name, color });
+            showToast('Category created');
+          }
+          persistState();
+          closeModal();
+          renderCurrentView();
+        });
+      }
+
+      function openConfirmModal(title, message, confirmLabel, onConfirm) {
+        openModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${escapeHtml(title)}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <p class="text-sm text-[var(--text-secondary)] leading-relaxed mb-5">${escapeHtml(message)}</p>
+          <div class="flex items-center justify-end gap-2">
+            <button id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+            <button id="confirm-danger-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white">${escapeHtml(confirmLabel)}</button>
+          </div>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('confirm-danger-btn').addEventListener('click', () => {
+          closeModal();
+          onConfirm();
+        });
+      }
+
+      /* =========================================================
+         12. ROUTING & INITIALIZATION
+         ========================================================= */
+      function renderCurrentView() {
+        updateHeaderChrome();
+        if (currentView === 'dashboard') renderDashboard();
+        else if (currentView === 'habits') renderHabits();
+        else if (currentView === 'mission') renderMission();
+        else if (currentView === 'reflection') renderReflection();
+        else if (currentView === 'progress') renderProgress();
+        else if (currentView === 'settings') renderSettings();
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function navigateTo(view) {
+        currentView = view;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function checkRemindersTick() {
+        if (!appState.settings.remindersEnabled) return;
+        if (typeof window.Notification === 'undefined' || window.Notification.permission !== 'granted') return;
+        const now = getISTNowParts();
+        appState.habits.forEach(h => {
+          if (h.enabled && h.reminderTime === now.timeStr && isHabitScheduledOnDate(h, now.dateStr) && !isHabitDoneOnDate(h.id, now.dateStr)) {
+            const key = `rem_${h.id}_${now.dateStr}_${now.timeStr}`;
+            if (!window[key]) {
+              window[key] = true;
+              try {
+                new window.Notification('WEEKLY RESET Reminder', { body: h.title });
+              } catch (_) {}
+            }
+          }
+        });
+      }
+
+      async function init() {
+        setupDynamicManifest();
+        await loadStateFromStorage();
+        applyTheme(appState.settings.theme);
+
+        document.querySelectorAll('[data-nav]').forEach(btn => {
+          btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+        });
+
+        document.getElementById('desktop-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('mobile-theme-toggle').addEventListener('click', toggleTheme);
+        document.getElementById('desktop-install-btn').addEventListener('click', openInstallShortcutModal);
+        document.getElementById('mobile-install-btn').addEventListener('click', openInstallShortcutModal);
+
+        document.getElementById('prev-week-btn').addEventListener('click', () => {
+          selectedWeekId = addDays(selectedWeekId, -7);
+          renderCurrentView();
+        });
+
+        document.getElementById('next-week-btn').addEventListener('click', () => {
+          selectedWeekId = addDays(selectedWeekId, 7);
+          renderCurrentView();
+        });
+
+        document.getElementById('jump-today-btn').addEventListener('click', () => {
+          selectedWeekId = currentWeekId;
+          selectedHabitDate = todayIST;
+          renderCurrentView();
+        });
+
+        renderCurrentView();
+
+        setInterval(() => {
+          const now = getISTNowParts();
+          const clockEl = document.getElementById('sidebar-ist-clock');
+          if (clockEl) clockEl.textContent = now.timeStr;
+          checkRemindersTick();
+        }, 30000);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
