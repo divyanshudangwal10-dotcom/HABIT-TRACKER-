@@ -10,6 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="Weekly Reset" />
   <meta name="application-name" content="Weekly Reset" />
   <title>WEEKLY RESET – MY PERSONAL LIFE OS</title>
+  <link rel="manifest" href="./manifest.json" />
   <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2308090c'/%3E%3Crect x='8' y='8' width='176' height='176' rx='38' fill='none' stroke='%2310b981' stroke-width='6' stroke-opacity='0.45'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%2310b981' stroke-width='12'/%3E%3Cpolygon points='96,54 114,96 96,138 78,96' fill='%2334d399'/%3E%3Ccircle cx='96' cy='96' r='8' fill='%2308090c'/%3E%3C/svg%3E" />
   <link id="app-apple-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%2308090c'/%3E%3Ccircle cx='96' cy='96' r='52' fill='none' stroke='%2310b981' stroke-width='12'/%3E%3Cpolygon points='96,54 114,96 96,138 78,96' fill='%2334d399'/%3E%3Ccircle cx='96' cy='96' r='8' fill='%2308090c'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -237,6 +238,10 @@
           <i data-lucide="target" class="w-4 h-4 shrink-0"></i>
           <span>Weekly Mission</span>
         </button>
+        <button data-nav="roadmap" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
+          <i data-lucide="map" class="w-4 h-4 shrink-0"></i>
+          <span>Master Roadmap</span>
+        </button>
         <button data-nav="reflection" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-card-subtle)] hover:text-[var(--text-primary)]">
           <i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i>
           <span>Sunday Reflection</span>
@@ -338,28 +343,32 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/95 backdrop-blur-md px-1 py-1.5" aria-label="Mobile navigation">
-      <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
-        <button data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+      <div class="grid grid-cols-7 gap-0.5 max-w-xl mx-auto">
+        <button data-nav="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Home</span>
         </button>
-        <button data-nav="habits" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+        <button data-nav="habits" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="check-square" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Habits</span>
         </button>
-        <button data-nav="mission" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+        <button data-nav="mission" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="target" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Mission</span>
         </button>
-        <button data-nav="reflection" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+        <button data-nav="roadmap" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
+          <i data-lucide="map" class="w-4 h-4 mb-0.5"></i>
+          <span class="truncate max-w-full">Roadmap</span>
+        </button>
+        <button data-nav="reflection" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="sparkles" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Reset</span>
         </button>
-        <button data-nav="progress" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+        <button data-nav="progress" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="bar-chart-3" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Stats</span>
         </button>
-        <button data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-[10px] text-[var(--text-muted)]">
+        <button data-nav="settings" class="nav-btn flex flex-col items-center justify-center py-1.5 px-0.5 rounded-lg text-[9px] text-[var(--text-muted)]">
           <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
           <span class="truncate max-w-full">Settings</span>
         </button>
@@ -385,6 +394,17 @@
          0. PWA MANIFEST & HOME SCREEN SHORTCUT SETUP
          ========================================================= */
       let deferredInstallPrompt = null;
+      let swRegistration = null;
+
+      async function registerAppServiceWorker() {
+        try {
+          if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+            swRegistration = await navigator.serviceWorker.register('./sw.js');
+          }
+        } catch (_) {
+          swRegistration = null;
+        }
+      }
 
       function setupDynamicManifest() {
         try {
@@ -467,6 +487,15 @@
       const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
       const TIER_META = {
+        main_goal: {
+          id: 'main_goal',
+          label: 'Main Goal',
+          shortLabel: 'Main Goal',
+          order: 0,
+          dotColor: '#f59e0b',
+          badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/35',
+          borderAccent: 'border-l-2 border-l-amber-400'
+        },
         p1: {
           id: 'p1',
           label: 'Priority 1 – Most Important',
@@ -723,6 +752,55 @@
         }
       ];
 
+      const DEFAULT_ROADMAP = [
+        {
+          id: 'rm_6m_editing',
+          title: 'Master Professional Video Editing (Premiere Pro & After Effects)',
+          horizon: '6m',
+          customHorizonLabel: '',
+          timeframeLabel: 'Month 1 – Month 6',
+          priority: 'Main Goal',
+          status: 'in_progress',
+          notes: 'Core career & creative skill roadmap. Edit, add, or reorder milestones anytime.',
+          milestones: [
+            { id: 'ms_1', text: 'Master Premiere Pro timeline workflow, pacing, and audio mixing', done: false },
+            { id: 'ms_2', text: 'Learn After Effects motion graphics, keyframes & smooth transitions', done: false },
+            { id: 'ms_3', text: 'Complete 15+ portfolio-grade short-form & YouTube edits', done: false },
+            { id: 'ms_4', text: 'Build client-ready showreel and editing system', done: false }
+          ]
+        },
+        {
+          id: 'rm_1m_study',
+          title: 'Monthly Study & Skill Sprint (B.Sc. Notes + Income Tax)',
+          horizon: '1m',
+          customHorizonLabel: '',
+          timeframeLabel: 'This Month (4 Weeks)',
+          priority: 'Priority 1',
+          status: 'in_progress',
+          notes: 'Finish key chapters cleanly without backlog.',
+          milestones: [
+            { id: 'ms_5', text: 'Complete current month B.Sc. Notes units', done: false },
+            { id: 'ms_6', text: 'Finish Income Tax core chapters & practice numericals', done: false },
+            { id: 'ms_7', text: 'Apply 2 new editing techniques from educational videos every week', done: false }
+          ]
+        },
+        {
+          id: 'rm_1y_master',
+          title: '1-Year Master Plan – Studies, Editing Career & Personal Discipline',
+          horizon: '1y',
+          customHorizonLabel: '',
+          timeframeLabel: 'Full Year (12 Months)',
+          priority: 'Main Goal',
+          status: 'in_progress',
+          notes: 'Big-picture 12-month milestones you can customize anytime.',
+          milestones: [
+            { id: 'ms_8', text: 'Score strong marks in B.Sc. & Income Tax exams', done: false },
+            { id: 'ms_9', text: 'Reach pro-level editing speed & launch strong creative portfolio', done: false },
+            { id: 'ms_10', text: 'Finish 12 self-improvement books (starting with Deep Work)', done: false }
+          ]
+        }
+      ];
+
       function createDefaultState() {
         return {
           version: 2,
@@ -739,7 +817,8 @@
           habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
           completionsByDate: {},
           reflections: {},
-          weeklyMissions: {}
+          weeklyMissions: {},
+          roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP))
         };
       }
 
@@ -752,6 +831,8 @@
       let habitCategoryFilter = 'all';
       let habitTierFilter = 'all';
       let habitSearchQuery = '';
+      let roadmapHorizonFilter = 'all';
+      let roadmapStatusFilter = 'all';
       let chartInstances = {};
       let idbHandle = null;
 
@@ -841,7 +922,8 @@
           habits: normalizedHabits,
           completionsByDate: loaded.completionsByDate || {},
           reflections: loaded.reflections || {},
-          weeklyMissions: loaded.weeklyMissions || {}
+          weeklyMissions: loaded.weeklyMissions || {},
+          roadmap: Array.isArray(loaded.roadmap) ? loaded.roadmap : JSON.parse(JSON.stringify(DEFAULT_ROADMAP))
         };
       }
 
@@ -1693,6 +1775,7 @@
         const scheduledForDay = sortHabitsByTier(enabledHabits.filter(h => isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
         const unscheduledForDay = sortHabitsByTier(enabledHabits.filter(h => !isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
 
+        const pendingMain = scheduledForDay.filter(h => h.tier === 'main_goal' && !isHabitDoneOnDate(h.id, selectedHabitDate));
         const pendingP1 = scheduledForDay.filter(h => h.tier === 'p1' && !isHabitDoneOnDate(h.id, selectedHabitDate));
         const pendingCore = scheduledForDay.filter(h => (h.tier || 'core') === 'core' && !isHabitDoneOnDate(h.id, selectedHabitDate));
         const pendingP2 = scheduledForDay.filter(h => h.tier === 'p2' && !isHabitDoneOnDate(h.id, selectedHabitDate));
@@ -1802,6 +1885,9 @@
                 <button data-tier-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   habitTierFilter === 'all' ? 'bg-emerald-500 text-white' : 'surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }">All Tiers</button>
+                <button data-tier-filter="main_goal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                  habitTierFilter === 'main_goal' ? 'bg-amber-500 text-white' : 'surface-card text-amber-400 hover:border-amber-500/40'
+                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'main_goal' ? 'bg-white' : 'bg-amber-400'}"></span>Main Goal</button>
                 <button data-tier-filter="p1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   habitTierFilter === 'p1' ? 'bg-rose-500 text-white' : 'surface-card text-rose-400 hover:border-rose-500/40'
                 }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'p1' ? 'bg-white' : 'bg-rose-500'}"></span>Priority 1</button>
@@ -1826,6 +1912,21 @@
             </div>
 
             <!-- TIERED PENDING SECTIONS -->
+            ${pendingMain.length > 0 ? `
+              <div class="surface-card p-5 border-amber-500/35">
+                <div class="flex items-center justify-between mb-3.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Main Goal (Top Focus)</h3>
+                  </div>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold">${pendingMain.length}</span>
+                </div>
+                <div class="space-y-2.5">
+                  ${pendingMain.map(h => renderHabitRow(h, false)).join('')}
+                </div>
+              </div>
+            ` : ''}
+
             ${pendingP1.length > 0 ? `
               <div class="surface-card p-5 border-rose-500/25">
                 <div class="flex items-center justify-between mb-3.5">
@@ -1897,7 +1998,7 @@
               </div>
             ` : ''}
 
-            ${pendingP1.length === 0 && pendingCore.length === 0 && pendingP2.length === 0 ? `
+            ${pendingMain.length === 0 && pendingP1.length === 0 && pendingCore.length === 0 && pendingP2.length === 0 ? `
               <div class="surface-card p-6 text-center">
                 <p class="text-sm font-medium text-[var(--text-primary)]">
                   ${scheduledForDay.length === 0 ? 'No fixed tasks scheduled for this filter/day.' : 'All scheduled fixed tasks are completed for this date!'}
@@ -2136,6 +2237,7 @@
               <div>
                 <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level</label>
                 <select id="hm-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="main_goal" ${tier === 'main_goal' ? 'selected' : ''}>Main Goal (Editing / Primary Career Focus)</option>
                   <option value="p1" ${tier === 'p1' ? 'selected' : ''}>Priority 1 – Most Important</option>
                   <option value="core" ${tier === 'core' ? 'selected' : ''}>Core Daily Habit</option>
                   <option value="p2" ${tier === 'p2' ? 'selected' : ''}>Priority 2 – Skill Improvement</option>
@@ -2532,6 +2634,421 @@
             showToast('Special goal added');
           }
           mission.updatedAt = new Date().toISOString();
+          persistState();
+          closeModal();
+          renderCurrentView();
+        });
+      }
+
+      /* =========================================================
+         8B. VIEW: CUSTOM MASTER ROADMAP (1M / 6M / 1Y / CUSTOM)
+         ========================================================= */
+      function getRoadmapGoalProgress(goal) {
+        const ms = Array.isArray(goal.milestones) ? goal.milestones : [];
+        if (ms.length === 0) return goal.status === 'completed' ? 100 : (goal.status === 'in_progress' ? 25 : 0);
+        const done = ms.filter(m => m.done).length;
+        return Math.round((done / ms.length) * 100);
+      }
+
+      function getHorizonLabel(goal) {
+        if (goal.horizon === '1m') return '1 Month Plan';
+        if (goal.horizon === '6m') return '6 Months Plan';
+        if (goal.horizon === '1y') return '1 Year Plan';
+        return goal.customHorizonLabel ? goal.customHorizonLabel : 'Custom Plan';
+      }
+
+      function getHorizonBadgeClass(horizon) {
+        if (horizon === '1m') return 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+        if (horizon === '6m') return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+        if (horizon === '1y') return 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30';
+        return 'bg-violet-500/15 text-violet-400 border-violet-500/30';
+      }
+
+      function renderRoadmap() {
+        const allGoals = Array.isArray(appState.roadmap) ? appState.roadmap : [];
+        const filtered = allGoals.filter(g => {
+          if (roadmapHorizonFilter !== 'all' && g.horizon !== roadmapHorizonFilter) return false;
+          if (roadmapStatusFilter !== 'all' && g.status !== roadmapStatusFilter) return false;
+          return true;
+        });
+
+        const totalGoals = allGoals.length;
+        const completedGoals = allGoals.filter(g => g.status === 'completed' || getRoadmapGoalProgress(g) === 100).length;
+        const avgPct = totalGoals > 0
+          ? Math.round(allGoals.reduce((sum, g) => sum + getRoadmapGoalProgress(g), 0) / totalGoals)
+          : 0;
+
+        const container = document.getElementById('view-container');
+        container.innerHTML = `
+          <div class="space-y-6">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-500">
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i>
+                  <span>Long-Term Master Schedule</span>
+                </div>
+                <h2 class="mt-1 text-xl sm:text-2xl font-bold text-[var(--text-primary)]">1 Month • 6 Months • 1 Year Roadmap</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                  Plan your full 1-month, 6-month, 1-year, or custom milestones — everything is 100% editable.
+                </p>
+              </div>
+              <button id="add-roadmap-goal-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Roadmap Goal</span>
+              </button>
+            </div>
+
+            <!-- Summary KPIs -->
+            <div class="grid grid-cols-3 gap-3 sm:gap-4">
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--text-muted)]">Total Plans</div>
+                <div class="mt-1.5 text-2xl font-bold text-[var(--text-primary)]">${totalGoals}</div>
+              </div>
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--text-muted)]">Completed</div>
+                <div class="mt-1.5 text-2xl font-bold text-emerald-500">${completedGoals}</div>
+              </div>
+              <div class="surface-card p-4">
+                <div class="text-xs text-[var(--text-muted)]">Overall Progress</div>
+                <div class="mt-1.5 text-2xl font-bold text-amber-400">${avgPct}%</div>
+              </div>
+            </div>
+
+            <!-- Horizon & Status Filters -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${[
+                  { id: 'all', label: 'All Plans' },
+                  { id: '1m', label: '1 Month' },
+                  { id: '6m', label: '6 Months' },
+                  { id: '1y', label: '1 Year' },
+                  { id: 'custom', label: 'Custom' }
+                ].map(tab => `
+                  <button data-rm-horizon="${tab.id}" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    roadmapHorizonFilter === tab.id
+                      ? 'bg-emerald-500 text-white'
+                      : 'surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }">${tab.label}</button>
+                `).join('')}
+              </div>
+
+              <select id="rm-status-filter" class="px-3 py-2 rounded-xl text-xs sm:text-sm w-full md:w-48">
+                <option value="all" ${roadmapStatusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+                <option value="in_progress" ${roadmapStatusFilter === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                <option value="not_started" ${roadmapStatusFilter === 'not_started' ? 'selected' : ''}>Not Started</option>
+                <option value="completed" ${roadmapStatusFilter === 'completed' ? 'selected' : ''}>Completed</option>
+              </select>
+            </div>
+
+            <!-- Roadmap Cards -->
+            ${filtered.length === 0 ? `
+              <div class="surface-card p-8 text-center">
+                <p class="text-sm font-medium text-[var(--text-primary)]">No roadmap plans match this filter yet.</p>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Click "Add Roadmap Goal" to create a 1-month, 6-month, 1-year, or custom schedule.</p>
+              </div>
+            ` : `
+              <div class="space-y-4">
+                ${filtered.map(goal => {
+                  const pct = getRoadmapGoalProgress(goal);
+                  const ms = Array.isArray(goal.milestones) ? goal.milestones : [];
+                  const doneCount = ms.filter(m => m.done).length;
+                  const hBadge = getHorizonBadgeClass(goal.horizon);
+                  return `
+                    <div class="surface-card p-5 sm:p-6">
+                      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                          <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-md border text-[11px] font-semibold ${hBadge}">${escapeHtml(getHorizonLabel(goal))}</span>
+                            ${goal.priority ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 text-[11px] font-semibold">${escapeHtml(goal.priority)}</span>` : ''}
+                            ${goal.timeframeLabel ? `<span class="text-xs text-[var(--text-muted)] inline-flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(goal.timeframeLabel)}</span>` : ''}
+                          </div>
+                          <h3 class="text-base sm:text-lg font-bold text-[var(--text-primary)] leading-snug">${escapeHtml(goal.title)}</h3>
+                          ${goal.notes ? `<p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-1">${escapeHtml(goal.notes)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button data-rm-add-ms="${goal.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold" title="Add milestone">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Step
+                          </button>
+                          <button data-rm-edit="${goal.id}" class="p-2 rounded-lg surface-subtle text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit goal">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <button data-rm-delete="${goal.id}" class="p-2 rounded-lg surface-subtle text-[var(--text-muted)] hover:text-red-400" title="Delete goal">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Progress Bar -->
+                      <div class="mt-4">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                          <span class="text-[var(--text-muted)] font-medium">${doneCount}/${ms.length} milestones completed</span>
+                          <span class="font-bold text-emerald-500">${pct}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-[var(--bg-card-subtle)] overflow-hidden">
+                          <div class="h-full rounded-full bg-emerald-500 progress-bar-fill" style="width:${pct}%"></div>
+                        </div>
+                      </div>
+
+                      <!-- Milestones Checklist -->
+                      ${ms.length > 0 ? `
+                        <div class="mt-4 space-y-2">
+                          ${ms.map(m => `
+                            <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl surface-subtle">
+                              <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                                <input type="checkbox" ${m.done ? 'checked' : ''} data-rm-ms-toggle="${goal.id}" data-ms-id="${m.id}" class="custom-checkbox mt-0.5" />
+                                <span class="text-xs sm:text-sm leading-snug ${m.done ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(m.text)}</span>
+                              </label>
+                              <button data-rm-ms-del="${goal.id}" data-ms-id="${m.id}" class="p-1 rounded text-[var(--text-muted)] hover:text-red-400 shrink-0" title="Remove milestone">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        document.getElementById('add-roadmap-goal-btn').addEventListener('click', () => openRoadmapGoalModal(null));
+
+        container.querySelectorAll('[data-rm-horizon]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            roadmapHorizonFilter = btn.dataset.rmHorizon;
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        document.getElementById('rm-status-filter').addEventListener('change', (e) => {
+          roadmapStatusFilter = e.target.value;
+          renderRoadmap();
+          if (window.lucide) window.lucide.createIcons();
+        });
+
+        container.querySelectorAll('[data-rm-ms-toggle]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const g = appState.roadmap.find(x => x.id === cb.dataset.rmMsToggle);
+            if (!g) return;
+            const m = (g.milestones || []).find(x => x.id === cb.dataset.msId);
+            if (!m) return;
+            m.done = cb.checked;
+            const allDone = g.milestones.length > 0 && g.milestones.every(x => x.done);
+            if (allDone) g.status = 'completed';
+            else if (g.status === 'completed') g.status = 'in_progress';
+            persistState();
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-rm-ms-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = appState.roadmap.find(x => x.id === btn.dataset.rmMsDel);
+            if (!g) return;
+            g.milestones = (g.milestones || []).filter(x => x.id !== btn.dataset.msId);
+            persistState();
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-rm-add-ms]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = appState.roadmap.find(x => x.id === btn.dataset.rmAddMs);
+            if (g) openAddMilestoneModal(g);
+          });
+        });
+
+        container.querySelectorAll('[data-rm-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = appState.roadmap.find(x => x.id === btn.dataset.rmEdit);
+            if (g) openRoadmapGoalModal(g);
+          });
+        });
+
+        container.querySelectorAll('[data-rm-delete]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const g = appState.roadmap.find(x => x.id === btn.dataset.rmDelete);
+            if (!g) return;
+            openConfirmModal(
+              'Delete Roadmap Goal?',
+              `Delete "${g.title}" and its milestones?`,
+              'Delete Goal',
+              () => {
+                appState.roadmap = appState.roadmap.filter(x => x.id !== g.id);
+                persistState();
+                showToast('Roadmap goal deleted');
+                renderRoadmap();
+                if (window.lucide) window.lucide.createIcons();
+              }
+            );
+          });
+        });
+      }
+
+      function openAddMilestoneModal(goal) {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-[var(--text-primary)]">Add Milestone Step</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="add-ms-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Step / Milestone for "${escapeHtml(goal.title)}"</label>
+              <input id="ms-text-input" type="text" required placeholder="e.g., Month 2: Finish color grading & sound design" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">Add Step</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('add-ms-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const txt = document.getElementById('ms-text-input').value.trim();
+          if (!txt) return;
+          if (!Array.isArray(goal.milestones)) goal.milestones = [];
+          goal.milestones.push({ id: uid('ms'), text: txt, done: false });
+          if (goal.status === 'completed') goal.status = 'in_progress';
+          persistState();
+          closeModal();
+          showToast('Milestone added');
+          renderCurrentView();
+        });
+      }
+
+      function openRoadmapGoalModal(goal) {
+        const isEdit = Boolean(goal);
+        const h = isEdit ? goal.horizon : '6m';
+        const st = isEdit ? goal.status : 'in_progress';
+        const msLines = isEdit && Array.isArray(goal.milestones)
+          ? goal.milestones.map(m => m.text).join('\n')
+          : '';
+
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Edit Roadmap Goal' : 'Create Custom Roadmap Goal'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="rm-goal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Goal Title</label>
+              <input id="rmf-title" type="text" required value="${escapeHtml(isEdit ? goal.title : '')}" placeholder="e.g., 6-Month Video Editing Mastery" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Plan Duration</label>
+                <select id="rmf-horizon" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="1m" ${h === '1m' ? 'selected' : ''}>1 Month Plan</option>
+                  <option value="6m" ${h === '6m' ? 'selected' : ''}>6 Months Plan</option>
+                  <option value="1y" ${h === '1y' ? 'selected' : ''}>1 Year Plan</option>
+                  <option value="custom" ${h === 'custom' ? 'selected' : ''}>Custom Duration</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority / Label</label>
+                <input id="rmf-priority" type="text" value="${escapeHtml(isEdit ? (goal.priority || 'Main Goal') : 'Main Goal')}" placeholder="Main Goal, Priority 1, Study..." class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+
+            <div id="rmf-custom-horizon-wrap" class="${h === 'custom' ? '' : 'hidden'}">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Custom Plan Name</label>
+              <input id="rmf-custom-horizon" type="text" value="${escapeHtml(isEdit ? (goal.customHorizonLabel || '') : '')}" placeholder="e.g., 90-Day Sprint / Semester 4" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Target Timeline / Dates</label>
+                <input id="rmf-timeframe" type="text" value="${escapeHtml(isEdit ? (goal.timeframeLabel || '') : '')}" placeholder="e.g., Dec 2026 – May 2027" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Status</label>
+                <select id="rmf-status" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="not_started" ${st === 'not_started' ? 'selected' : ''}>Not Started</option>
+                  <option value="in_progress" ${st === 'in_progress' ? 'selected' : ''}>In Progress</option>
+                  <option value="completed" ${st === 'completed' ? 'selected' : ''}>Completed</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Notes / Strategy (Optional)</label>
+              <input id="rmf-notes" type="text" value="${escapeHtml(isEdit ? (goal.notes || '') : '')}" placeholder="Key focus or reminder for this goal..." class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+
+            ${!isEdit ? `
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Milestones / Steps (One per line)</label>
+                <textarea id="rmf-milestones" rows="4" placeholder="Month 1: Learn basics & shortcuts&#10;Month 2: Edit 5 full projects&#10;Month 3: Master After Effects motion" class="w-full px-3.5 py-2.5 rounded-xl text-sm">${escapeHtml(msLines)}</textarea>
+              </div>
+            ` : ''}
+
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save Changes' : 'Create Plan'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+
+        const horSel = document.getElementById('rmf-horizon');
+        const custWrap = document.getElementById('rmf-custom-horizon-wrap');
+        horSel.addEventListener('change', () => {
+          custWrap.classList.toggle('hidden', horSel.value !== 'custom');
+        });
+
+        document.getElementById('rm-goal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('rmf-title').value.trim();
+          if (!title) return;
+          const horizon = horSel.value;
+          const customHorizonLabel = document.getElementById('rmf-custom-horizon').value.trim();
+          const priority = document.getElementById('rmf-priority').value.trim();
+          const timeframeLabel = document.getElementById('rmf-timeframe').value.trim();
+          const status = document.getElementById('rmf-status').value;
+          const notes = document.getElementById('rmf-notes').value.trim();
+
+          if (isEdit) {
+            goal.title = title;
+            goal.horizon = horizon;
+            goal.customHorizonLabel = customHorizonLabel;
+            goal.priority = priority;
+            goal.timeframeLabel = timeframeLabel;
+            goal.status = status;
+            goal.notes = notes;
+            showToast('Roadmap goal updated');
+          } else {
+            const rawMs = document.getElementById('rmf-milestones').value || '';
+            const milestones = rawMs
+              .split('\n')
+              .map(line => line.trim())
+              .filter(Boolean)
+              .map(text => ({ id: uid('ms'), text, done: false }));
+            if (!Array.isArray(appState.roadmap)) appState.roadmap = [];
+            appState.roadmap.unshift({
+              id: uid('rm'),
+              title,
+              horizon,
+              customHorizonLabel,
+              timeframeLabel,
+              priority,
+              status,
+              notes,
+              milestones
+            });
+            showToast('Roadmap goal created');
+          }
+
           persistState();
           closeModal();
           renderCurrentView();
@@ -3132,14 +3649,27 @@
                   </div>
                   <input id="set-incl-mission" type="checkbox" class="custom-checkbox" ${appState.settings.includeMissionInAnalytics ? 'checked' : ''} />
                 </div>
-                <div class="flex items-center justify-between p-3.5 rounded-xl surface-subtle">
-                  <div>
-                    <div class="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Browser Reminders</div>
-                    <div class="text-[11px] text-[var(--text-muted)]">Status: ${escapeHtml(notifPerm)}</div>
+                <div class="flex flex-col gap-2.5 p-3.5 rounded-xl surface-subtle">
+                  <div class="flex items-center justify-between gap-2">
+                    <div>
+                      <div class="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Message Reminder Notifications</div>
+                      <div class="text-[11px] text-[var(--text-muted)]">Permission: ${escapeHtml(notifPerm)} • Android SW: ${swRegistration ? 'Active' : 'Inactive (upload sw.js on HTTPS)'}</div>
+                    </div>
+                    <button id="enable-reminders-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 ${appState.settings.remindersEnabled ? 'bg-emerald-500 text-white' : 'bg-emerald-500/15 text-emerald-500'}">
+                      ${appState.settings.remindersEnabled ? 'Enabled' : 'Enable'}
+                    </button>
                   </div>
-                  <button id="enable-reminders-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${appState.settings.remindersEnabled ? 'bg-emerald-500 text-white' : 'bg-emerald-500/15 text-emerald-500'}">
-                    ${appState.settings.remindersEnabled ? 'Enabled' : 'Enable'}
-                  </button>
+                  <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[var(--border-subtle)]">
+                    <button id="test-reminder-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25">
+                      <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i> Test Notification
+                    </button>
+                    <button id="export-ics-reminders-btn" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold surface-card text-[var(--text-primary)] hover:border-emerald-500/40">
+                      <i data-lucide="calendar-plus" class="w-3.5 h-3.5 text-emerald-500"></i> Sync to Phone Calendar (.ics)
+                    </button>
+                  </div>
+                  <p class="text-[11px] text-[var(--text-muted)] leading-relaxed">
+                    While this app is open, reminders fire with a chime, popup, and OS notification (when allowed). For phone notifications even when the browser is closed, tap "Sync to Phone Calendar (.ics)".
+                  </p>
                 </div>
               </div>
             </div>
@@ -3214,10 +3744,6 @@
         });
 
         document.getElementById('enable-reminders-btn').addEventListener('click', async () => {
-          if (!notifSupported) {
-            showToast('Browser notifications are not supported in this environment', 'error');
-            return;
-          }
           if (appState.settings.remindersEnabled) {
             appState.settings.remindersEnabled = false;
             persistState();
@@ -3226,21 +3752,35 @@
             if (window.lucide) window.lucide.createIcons();
             return;
           }
-          try {
-            const res = await window.Notification.requestPermission();
-            if (res === 'granted') {
-              appState.settings.remindersEnabled = true;
-              persistState();
-              showToast('Browser reminders enabled');
-            } else {
-              showToast('Notification permission was not granted', 'error');
+          appState.settings.remindersEnabled = true;
+          persistState();
+          if (notifSupported) {
+            try {
+              const res = await window.Notification.requestPermission();
+              if (res === 'granted') {
+                showToast('OS + In-App reminders enabled!');
+              } else {
+                showToast('In-app chime & popup reminders enabled (OS permission blocked here)');
+              }
+            } catch (_) {
+              showToast('In-app chime & popup reminders enabled');
             }
-          } catch (_) {
-            showToast('Could not request notification permission here', 'error');
+          } else {
+            showToast('In-app chime & popup reminders enabled');
           }
           renderSettings();
           if (window.lucide) window.lucide.createIcons();
         });
+
+        document.getElementById('test-reminder-btn').addEventListener('click', () => {
+          triggerReminderAlert({
+            id: 'test_rem',
+            title: 'Test Reminder – Time to execute your focus block!',
+            reminderTime: getISTNowParts().timeStr
+          }, todayIST, true);
+        });
+
+        document.getElementById('export-ics-reminders-btn').addEventListener('click', exportCalendarRemindersICS);
 
         document.getElementById('add-category-btn').addEventListener('click', () => openCategoryModal(null));
 
@@ -3424,6 +3964,7 @@
         if (currentView === 'dashboard') renderDashboard();
         else if (currentView === 'habits') renderHabits();
         else if (currentView === 'mission') renderMission();
+        else if (currentView === 'roadmap') renderRoadmap();
         else if (currentView === 'reflection') renderReflection();
         else if (currentView === 'progress') renderProgress();
         else if (currentView === 'settings') renderSettings();
@@ -3437,25 +3978,212 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      const FIRED_REMINDERS_KEY = 'weekly_reset_fired_reminders_v1';
+      let snoozedReminders = {};
+
+      function getFiredRemindersMap() {
+        try {
+          return JSON.parse(window.localStorage.getItem(FIRED_REMINDERS_KEY) || '{}');
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function markReminderFired(key) {
+        try {
+          const map = getFiredRemindersMap();
+          map[key] = Date.now();
+          const keys = Object.keys(map);
+          if (keys.length > 60) {
+            keys.slice(0, keys.length - 60).forEach(k => delete map[k]);
+          }
+          window.localStorage.setItem(FIRED_REMINDERS_KEY, JSON.stringify(map));
+        } catch (_) {}
+      }
+
+      function playReminderChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+            gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.14);
+            osc.stop(ctx.currentTime + i * 0.14 + 0.38);
+          });
+        } catch (_) {}
+      }
+
+      async function triggerReminderAlert(habit, dateStr, isTest = false) {
+        const title = 'WEEKLY RESET Reminder';
+        const body = `${habit.title}${habit.reminderTime ? ' • ' + habit.reminderTime + ' IST' : ''}`;
+        let osSent = false;
+
+        if (typeof window.Notification !== 'undefined' && window.Notification.permission === 'granted') {
+          // 1. Android Chrome / PWA REQUIRED path: ServiceWorkerRegistration.showNotification()
+          try {
+            let reg = swRegistration;
+            if (!reg && 'serviceWorker' in navigator) {
+              reg = await navigator.serviceWorker.getRegistration();
+              if (reg) swRegistration = reg;
+            }
+            if (reg && typeof reg.showNotification === 'function') {
+              await reg.showNotification(title, {
+                body,
+                tag: `wr_${habit.id}_${dateStr}_${isTest ? Date.now() : ''}`,
+                renotify: true,
+                vibrate: [180, 90, 180],
+                icon: './icon.svg',
+                badge: './icon.svg'
+              });
+              osSent = true;
+            }
+          } catch (_) {}
+
+          // 2. Desktop Chrome/Edge fallback
+          if (!osSent) {
+            try {
+              const n = new window.Notification(title, {
+                body,
+                tag: `wr_${habit.id}_${dateStr}`
+              });
+              n.onclick = () => { try { window.focus(); } catch (_) {} };
+              osSent = true;
+            } catch (_) {}
+          }
+        }
+
+        // Clean message-only toast notification (non-intrusive)
+        if (osSent) {
+          showToast(`Reminder sent: ${habit.title}`);
+        } else {
+          playReminderChime();
+          showToast(`Reminder: ${habit.title}`);
+        }
+      }
+
+      function timeToMinutes(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return -1;
+        const [h, m] = hhmm.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return -1;
+        return h * 60 + m;
+      }
+
       function checkRemindersTick() {
         if (!appState.settings.remindersEnabled) return;
-        if (typeof window.Notification === 'undefined' || window.Notification.permission !== 'granted') return;
         const now = getISTNowParts();
-        appState.habits.forEach(h => {
-          if (h.enabled && h.reminderTime === now.timeStr && isHabitScheduledOnDate(h, now.dateStr) && !isHabitDoneOnDate(h.id, now.dateStr)) {
-            const key = `rem_${h.id}_${now.dateStr}_${now.timeStr}`;
-            if (!window[key]) {
-              window[key] = true;
-              try {
-                new window.Notification('WEEKLY RESET Reminder', { body: h.title });
-              } catch (_) {}
+        const nowMins = now.hour * 60 + parseInt(now.minute, 10);
+        const firedMap = getFiredRemindersMap();
+
+        // Check snoozed reminders first
+        for (const h of appState.habits) {
+          if (snoozedReminders[h.id] && Date.now() >= snoozedReminders[h.id]) {
+            delete snoozedReminders[h.id];
+            if (h.enabled && !isHabitDoneOnDate(h.id, now.dateStr)) {
+              triggerReminderAlert(h, now.dateStr, false);
+              return;
             }
           }
+        }
+
+        for (const h of appState.habits) {
+          if (!h.enabled || !h.reminderTime) continue;
+          if (!isHabitScheduledOnDate(h, now.dateStr)) continue;
+          if (isHabitDoneOnDate(h.id, now.dateStr)) continue;
+
+          const remMins = timeToMinutes(h.reminderTime);
+          if (remMins < 0) continue;
+          const diff = nowMins - remMins;
+          // Trigger if exact minute or within 3 minutes catch-up window
+          if (diff >= 0 && diff <= 3) {
+            const key = `rem_${h.id}_${now.dateStr}_${h.reminderTime}`;
+            if (!firedMap[key]) {
+              markReminderFired(key);
+              triggerReminderAlert(h, now.dateStr, false);
+              return;
+            }
+          }
+        }
+      }
+
+      function exportCalendarRemindersICS() {
+        const habitsWithTime = appState.habits.filter(h => h.enabled && h.reminderTime);
+        if (!habitsWithTime.length) {
+          showToast('First set a Reminder Time on at least one task in Daily Habits (Edit)', 'error');
+          return;
+        }
+        const icsDays = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+        const dtDate = todayIST.replace(/-/g, '');
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Weekly Reset Life OS//Reminders//EN',
+          'CALSCALE:GREGORIAN',
+          'X-WR-TIMEZONE:Asia/Kolkata'
+        ];
+
+        habitsWithTime.forEach(h => {
+          const [hh, mm] = h.reminderTime.split(':');
+          const startStr = `${dtDate}T${hh}${mm}00`;
+          const endMins = (parseInt(hh, 10) * 60 + parseInt(mm, 10) + 15) % 1440;
+          const eh = String(Math.floor(endMins / 60)).padStart(2, '0');
+          const em = String(endMins % 60).padStart(2, '0');
+          const endStr = `${dtDate}T${eh}${em}00`;
+
+          let daysArr = [0,1,2,3,4,5];
+          if (h.frequency === 'daily') daysArr = [0,1,2,3,4,5,6];
+          else if (h.frequency === 'weekdays') daysArr = [0,1,2,3,4];
+          else if (h.frequency === 'sunday') daysArr = [6];
+          else if (h.frequency === 'weekends') daysArr = [5,6];
+          else if (Array.isArray(h.days) && h.days.length) daysArr = h.days;
+
+          const byday = daysArr.map(i => icsDays[i]).join(',');
+          const safeTitle = h.title.replace(/[,;\n]/g, ' ');
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:${h.id}@weeklyreset.local`,
+            `DTSTART;TZID=Asia/Kolkata:${startStr}`,
+            `DTEND;TZID=Asia/Kolkata:${endStr}`,
+            `RRULE:FREQ=WEEKLY;BYDAY=${byday}`,
+            `SUMMARY:Weekly Reset: ${safeTitle}`,
+            'BEGIN:VALARM',
+            'TRIGGER:PT0M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:${safeTitle}`,
+            'END:VALARM',
+            'END:VEVENT'
+          );
         });
+
+        lines.push('END:VCALENDAR');
+        try {
+          const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `weekly-reset-reminders-${todayIST}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Exported ${habitsWithTime.length} reminder(s) for Phone/Google Calendar!`);
+        } catch (_) {
+          showToast('Could not export .ics file', 'error');
+        }
       }
 
       async function init() {
         setupDynamicManifest();
+        await registerAppServiceWorker();
         await loadStateFromStorage();
         applyTheme(appState.settings.theme);
 
@@ -3486,12 +4214,16 @@
 
         renderCurrentView();
 
+        checkRemindersTick();
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkRemindersTick();
+        });
         setInterval(() => {
           const now = getISTNowParts();
           const clockEl = document.getElementById('sidebar-ist-clock');
           if (clockEl) clockEl.textContent = now.timeStr;
           checkRemindersTick();
-        }, 30000);
+        }, 5000);
       }
 
       init();

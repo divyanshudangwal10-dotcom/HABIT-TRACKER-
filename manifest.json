@@ -1,0 +1,19 @@
+{
+  "name": "WEEKLY RESET – MY PERSONAL LIFE OS",
+  "short_name": "Weekly Reset",
+  "description": "Every Sunday, Reflect. Every Monday, Execute.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08090c",
+  "theme_color": "#08090c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
