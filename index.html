@@ -811,6 +811,25 @@
         }
       ];
 
+      const DEFAULT_LIFE_LIMITS = [
+        {
+          id: 'll_junkfood',
+          title: 'Junk Food / Bahar ka Khana',
+          intervalDays: 30,
+          ruleType: 'limit',
+          reminderTime: '18:00',
+          history: []
+        },
+        {
+          id: 'll_songs',
+          title: 'Listen to Songs / Music',
+          intervalDays: 15,
+          ruleType: 'limit',
+          reminderTime: '20:00',
+          history: []
+        }
+      ];
+
       function createDefaultState() {
         return {
           version: 2,
@@ -831,7 +850,8 @@
           weeklyMissions: {},
           roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
           habitBreaks: [],
-          quickNotesByDate: {}
+          quickNotesByDate: {},
+          lifeLimits: JSON.parse(JSON.stringify(DEFAULT_LIFE_LIMITS))
         };
       }
 
@@ -846,6 +866,7 @@
       let habitSearchQuery = '';
       let roadmapHorizonFilter = 'all';
       let roadmapStatusFilter = 'all';
+      let roadmapSubTab = 'roadmap'; // 'roadmap' | 'lifecontrol' 
       let chartInstances = {};
       let idbHandle = null;
 
@@ -958,7 +979,8 @@
           weeklyMissions: loaded.weeklyMissions || {},
           roadmap: Array.isArray(loaded.roadmap) ? loaded.roadmap : JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
           habitBreaks: Array.isArray(loaded.habitBreaks) ? loaded.habitBreaks : [],
-          quickNotesByDate: loaded.quickNotesByDate && typeof loaded.quickNotesByDate === 'object' ? loaded.quickNotesByDate : {}
+          quickNotesByDate: loaded.quickNotesByDate && typeof loaded.quickNotesByDate === 'object' ? loaded.quickNotesByDate : {},
+          lifeLimits: Array.isArray(loaded.lifeLimits) ? loaded.lifeLimits : JSON.parse(JSON.stringify(DEFAULT_LIFE_LIMITS))
         };
       }
 
@@ -3153,7 +3175,365 @@
         return 'bg-violet-500/15 text-violet-400 border-violet-500/30';
       }
 
+      function exportSingleLifeLimitICS(item, nextDateStr) {
+        try {
+          const dtDate = nextDateStr.replace(/-/g, '');
+          const rem = (item.reminderTime && item.reminderTime.includes(':')) ? item.reminderTime : '18:00';
+          const [hh, mm] = rem.split(':');
+          const startStr = `${dtDate}T${hh}${mm}00`;
+          const endMins = (parseInt(hh, 10) * 60 + parseInt(mm, 10) + 15) % 1440;
+          const eh = String(Math.floor(endMins / 60)).padStart(2, '0');
+          const em = String(endMins % 60).padStart(2, '0');
+          const endStr = `${dtDate}T${eh}${em}00`;
+          const safeTitle = String(item.title || 'Life Control').replace(/[,;\n]/g, ' ');
+          const lines = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//Weekly Reset Life OS//Life Control//EN',
+            'CALSCALE:GREGORIAN',
+            'X-WR-TIMEZONE:Asia/Kolkata',
+            'BEGIN:VEVENT',
+            `UID:ll_${item.id}_${dtDate}@weeklyreset.local`,
+            `DTSTART;TZID=Asia/Kolkata:${startStr}`,
+            `DTEND;TZID=Asia/Kolkata:${endStr}`,
+            `SUMMARY:Allowed Today: ${safeTitle}`,
+            'BEGIN:VALARM',
+            'TRIGGER:PT0M',
+            'ACTION:DISPLAY',
+            `DESCRIPTION:Aaj allowed hai: ${safeTitle}`,
+            'END:VALARM',
+            'END:VEVENT',
+            'END:VCALENDAR'
+          ];
+          const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `reminder-${safeTitle.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${nextDateStr}.ics`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast(`Calendar reminder saved for ${formatHumanDate(nextDateStr, false)}`);
+        } catch (_) {
+          showToast('Could not export reminder', 'error');
+        }
+      }
+
+      function openLifeLimitModal(item) {
+        const isEdit = Boolean(item);
+        const rType = isEdit ? (item.ruleType || 'limit') : 'limit';
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Edit Life Control Item' : 'Add Item to Quit / Limit'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="ll-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Item / Habit Name</label>
+              <input id="ll-title" type="text" required value="${escapeHtml(isEdit ? item.title : '')}" placeholder="e.g., Junk Food, Songs, Cold Drink, Movie..." class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Rule Type</label>
+                <select id="ll-ruletype" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                  <option value="limit" ${rType === 'limit' ? 'selected' : ''}>Allow once every X days</option>
+                  <option value="quit" ${rType === 'quit' ? 'selected' : ''}>Complete Quit (Never)</option>
+                </select>
+              </div>
+              <div id="ll-interval-wrap" class="${rType === 'quit' ? 'hidden' : ''}">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Gap (Kitne din mein 1 baar)</label>
+                <input id="ll-interval" type="number" min="1" max="365" value="${isEdit ? (Number(item.intervalDays) || 30) : 30}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Reminder Time on Next Allowed Day (IST)</label>
+              <input id="ll-remtime" type="time" value="${escapeHtml(isEdit ? (item.reminderTime || '18:00') : '18:00')}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save' : 'Add Item'}</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        const rtSel = document.getElementById('ll-ruletype');
+        const intWrap = document.getElementById('ll-interval-wrap');
+        rtSel.addEventListener('change', () => {
+          intWrap.classList.toggle('hidden', rtSel.value === 'quit');
+        });
+        document.getElementById('ll-modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('ll-title').value.trim();
+          if (!title) return;
+          const ruleType = rtSel.value;
+          const intervalDays = Math.max(1, Math.min(365, parseInt(document.getElementById('ll-interval').value, 10) || 30));
+          const reminderTime = document.getElementById('ll-remtime').value || '18:00';
+          if (!Array.isArray(appState.lifeLimits)) appState.lifeLimits = [];
+          if (isEdit) {
+            item.title = title;
+            item.ruleType = ruleType;
+            item.intervalDays = intervalDays;
+            item.reminderTime = reminderTime;
+            showToast('Life Control item updated');
+          } else {
+            appState.lifeLimits.unshift({
+              id: uid('ll'),
+              title,
+              ruleType,
+              intervalDays,
+              reminderTime,
+              history: []
+            });
+            showToast('Life Control item added');
+          }
+          persistState();
+          closeModal();
+          renderRoadmap();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      }
+
+      function openLogLifeLimitModal(item) {
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-[var(--text-primary)]">Log Date: ${escapeHtml(item.title)}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="ll-log-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Kis din kiya / khaya / suna?</label>
+              <input id="ll-log-date" type="date" required value="${escapeHtml(todayIST)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Short Note (Optional)</label>
+              <input id="ll-log-note" type="text" placeholder="e.g., Momos khaye / 30 min songs sune" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">Save Log</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('ll-log-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const date = document.getElementById('ll-log-date').value || todayIST;
+          const note = document.getElementById('ll-log-note').value.trim();
+          if (!Array.isArray(item.history)) item.history = [];
+          item.history.unshift({ id: uid('lh'), date, note });
+          item.history.sort((a, b) => b.date.localeCompare(a.date));
+          persistState();
+          closeModal();
+          showToast(`Logged ${item.title} on ${formatHumanDate(date, false)}`);
+          renderRoadmap();
+          if (window.lucide) window.lucide.createIcons();
+        });
+      }
+
+      function renderLifeControlSection(container) {
+        const items = Array.isArray(appState.lifeLimits) ? appState.lifeLimits : [];
+        container.innerHTML = `
+          <div class="space-y-6">
+            <!-- Sub-tab Switcher -->
+            <div class="flex items-center gap-2 p-1 rounded-xl surface-card w-fit">
+              <button data-rm-subtab="roadmap" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Master Roadmap (1M / 6M / 1Y)</button>
+              <button data-rm-subtab="lifecontrol" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-500 text-white">Life Control (Quit & Limits)</button>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-rose-400">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                  <span>Life Control • Quit & Cheat-Day Tracker</span>
+                </div>
+                <h2 class="mt-1 text-xl sm:text-2xl font-bold text-[var(--text-primary)]">Junk Food, Songs & Custom Limits</h2>
+                <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
+                  Track exact dates when you last ate junk food, listened to songs, or broke a rule — and set reminders for your next allowed date.
+                </p>
+              </div>
+              <button id="add-lifelimit-btn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-semibold transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Custom Item</span>
+              </button>
+            </div>
+
+            ${items.length === 0 ? `
+              <div class="surface-card p-8 text-center">
+                <p class="text-sm font-medium text-[var(--text-primary)]">No Life Control items yet.</p>
+                <p class="text-xs text-[var(--text-muted)] mt-1">Add Junk Food, Songs, or anything you want to quit or limit.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                ${items.map(item => {
+                  const hist = Array.isArray(item.history) ? item.history : [];
+                  const lastEntry = hist[0] || null;
+                  const isQuit = item.ruleType === 'quit';
+                  const gap = Math.max(1, Number(item.intervalDays) || 30);
+                  let nextAllowed = null;
+                  let daysLeft = 0;
+                  let isAllowedNow = !isQuit;
+                  let daysSinceLast = 0;
+
+                  if (lastEntry) {
+                    daysSinceLast = Math.max(0, Math.round((parseDateStr(todayIST) - parseDateStr(lastEntry.date)) / 86400000));
+                    if (!isQuit) {
+                      nextAllowed = addDays(lastEntry.date, gap);
+                      daysLeft = Math.round((parseDateStr(nextAllowed) - parseDateStr(todayIST)) / 86400000);
+                      isAllowedNow = daysLeft <= 0;
+                    }
+                  }
+
+                  return `
+                    <div class="surface-card p-5 flex flex-col justify-between gap-4">
+                      <div>
+                        <div class="flex items-start justify-between gap-2">
+                          <div>
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                              isQuit
+                                ? 'bg-rose-500/15 text-rose-400'
+                                : isAllowedNow
+                                  ? 'bg-emerald-500/15 text-emerald-400'
+                                  : 'bg-amber-500/15 text-amber-400'
+                            }">
+                              ${isQuit ? 'Complete Quit' : `Every ${gap} Days`}
+                            </span>
+                            <h3 class="mt-1.5 text-base font-bold text-[var(--text-primary)]">${escapeHtml(item.title)}</h3>
+                          </div>
+                          <div class="flex items-center gap-1 shrink-0">
+                            <button data-ll-edit="${item.id}" class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                            <button data-ll-del="${item.id}" class="p-1.5 rounded-lg surface-subtle text-[var(--text-muted)] hover:text-red-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </div>
+
+                        <div class="mt-3 p-3 rounded-xl surface-subtle space-y-1.5 text-xs">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[var(--text-muted)]">Last Date:</span>
+                            <span class="font-semibold text-[var(--text-primary)]">${lastEntry ? `${escapeHtml(formatHumanDate(lastEntry.date, true))} (${daysSinceLast}d ago)` : 'Never logged'}</span>
+                          </div>
+                          ${!isQuit ? `
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-[var(--text-muted)]">Next Allowed:</span>
+                              <span class="font-bold ${isAllowedNow ? 'text-emerald-400' : 'text-amber-400'}">
+                                ${nextAllowed ? (isAllowedNow ? 'Allowed Today!' : `${escapeHtml(formatHumanDate(nextAllowed, false))} (${daysLeft}d left)`) : 'Allowed Anytime'}
+                              </span>
+                            </div>
+                          ` : `
+                            <div class="flex items-center justify-between gap-2">
+                              <span class="text-[var(--text-muted)]">Clean Streak:</span>
+                              <span class="font-bold text-emerald-400">${lastEntry ? `${daysSinceLast} days clean` : '100% Clean'}</span>
+                            </div>
+                          `}
+                        </div>
+
+                        ${hist.length > 0 ? `
+                          <div class="mt-3">
+                            <div class="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Recent History (${hist.length})</div>
+                            <div class="space-y-1 max-h-28 overflow-y-auto pr-1">
+                              ${hist.slice(0, 6).map(h => `
+                                <div class="flex items-center justify-between gap-2 text-xs px-2.5 py-1.5 rounded-lg bg-black/15 dark:bg-white/5">
+                                  <div class="min-w-0 truncate">
+                                    <span class="font-semibold text-[var(--text-primary)]">${escapeHtml(formatHumanDate(h.date, true))}</span>
+                                    ${h.note ? `<span class="text-[var(--text-muted)]"> • ${escapeHtml(h.note)}</span>` : ''}
+                                  </div>
+                                  <button data-ll-del-log="${item.id}" data-log-id="${h.id}" class="text-[var(--text-muted)] hover:text-red-400 shrink-0" title="Remove log"><i data-lucide="x" class="w-3 h-3"></i></button>
+                                </div>
+                              `).join('')}
+                            </div>
+                          </div>
+                        ` : ''}
+                      </div>
+
+                      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                        <button data-ll-log="${item.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                          <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                          <span>Log Date (Khaya / Suna)</span>
+                        </button>
+                        ${!isQuit && nextAllowed ? `
+                          <button data-ll-ics="${item.id}" data-next-date="${nextAllowed}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl surface-subtle hover:border-emerald-500/40 text-xs font-semibold text-emerald-400 transition" title="Set Phone Calendar Reminder for Next Allowed Day">
+                            <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>
+                            <span>Reminder (.ics)</span>
+                          </button>
+                        ` : ''}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+
+        container.querySelectorAll('[data-rm-subtab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            roadmapSubTab = btn.dataset.rmSubtab;
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        document.getElementById('add-lifelimit-btn').addEventListener('click', () => openLifeLimitModal(null));
+
+        container.querySelectorAll('[data-ll-log]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = appState.lifeLimits.find(x => x.id === btn.dataset.llLog);
+            if (it) openLogLifeLimitModal(it);
+          });
+        });
+
+        container.querySelectorAll('[data-ll-ics]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = appState.lifeLimits.find(x => x.id === btn.dataset.llIcs);
+            if (it) exportSingleLifeLimitICS(it, btn.dataset.nextDate);
+          });
+        });
+
+        container.querySelectorAll('[data-ll-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = appState.lifeLimits.find(x => x.id === btn.dataset.llEdit);
+            if (it) openLifeLimitModal(it);
+          });
+        });
+
+        container.querySelectorAll('[data-ll-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = appState.lifeLimits.find(x => x.id === btn.dataset.llDel);
+            if (!it) return;
+            openConfirmModal(
+              'Delete Life Control Item?',
+              `Delete "${it.title}" and its date history?`,
+              'Delete',
+              () => {
+                appState.lifeLimits = appState.lifeLimits.filter(x => x.id !== it.id);
+                persistState();
+                showToast('Item deleted');
+                renderRoadmap();
+                if (window.lucide) window.lucide.createIcons();
+              }
+            );
+          });
+        });
+
+        container.querySelectorAll('[data-ll-del-log]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = appState.lifeLimits.find(x => x.id === btn.dataset.llDelLog);
+            if (!it) return;
+            it.history = (it.history || []).filter(h => h.id !== btn.dataset.logId);
+            persistState();
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+      }
+
       function renderRoadmap() {
+        const container = document.getElementById('view-container');
+        if (roadmapSubTab === 'lifecontrol') {
+          renderLifeControlSection(container);
+          return;
+        }
         const allGoals = Array.isArray(appState.roadmap) ? appState.roadmap : [];
         const filtered = allGoals.filter(g => {
           if (roadmapHorizonFilter !== 'all' && g.horizon !== roadmapHorizonFilter) return false;
@@ -3167,9 +3547,14 @@
           ? Math.round(allGoals.reduce((sum, g) => sum + getRoadmapGoalProgress(g), 0) / totalGoals)
           : 0;
 
-        const container = document.getElementById('view-container');
         container.innerHTML = `
           <div class="space-y-6">
+            <!-- Sub-tab Switcher -->
+            <div class="flex items-center gap-2 p-1 rounded-xl surface-card w-fit">
+              <button data-rm-subtab="roadmap" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-emerald-500 text-white">Master Roadmap (1M / 6M / 1Y)</button>
+              <button data-rm-subtab="lifecontrol" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Life Control (Quit & Limits)</button>
+            </div>
+
             <!-- Header -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
@@ -3302,6 +3687,14 @@
             `}
           </div>
         `;
+
+        container.querySelectorAll('[data-rm-subtab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            roadmapSubTab = btn.dataset.rmSubtab;
+            renderRoadmap();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
 
         document.getElementById('add-roadmap-goal-btn').addEventListener('click', () => openRoadmapGoalModal(null));
 
@@ -3607,6 +4000,7 @@
                   <div><span class="font-semibold text-amber-400">• Kyu chhoda / Us time kya kar rahe the?</span> Phone, distraction ya thakan?</div>
                   <div><span class="font-semibold text-amber-400">• Isse kya seekha?</span> Is mistake se asli lesson kya mila?</div>
                   <div><span class="font-semibold text-amber-400">• Agle hafte kya fix kar sakte ho?</span> Ek practical change jo next week karoge.</div>
+                  <div class="sm:col-span-2"><span class="font-semibold text-rose-400">• Apni life se kya chhodna hai?</span> Kaunsi buri aadat, distraction, ya time-waste hamesha ke liye band karni hai?</div>
                 </div>
                 <textarea id="refl-q2" rows="6" placeholder="Yahan likho: kya chhoda, us time kya kar rahe the, isse kya seekha, aur agle hafte kya change karoge..." class="w-full px-4 py-3 rounded-xl text-sm leading-relaxed resize-y">${escapeHtml(existing.q2)}</textarea>
               </div>
