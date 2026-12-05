@@ -5181,7 +5181,6 @@
           return;
         }
         const icsDays = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
-        const dtDate = todayIST.replace(/-/g, '');
         const lines = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
@@ -5191,6 +5190,8 @@
         ];
 
         habitsWithTime.forEach(h => {
+          const taskDateStr = (h.startDate && /^\d{4}-\d{2}-\d{2}$/.test(h.startDate)) ? h.startDate : todayIST;
+          const dtDate = taskDateStr.replace(/-/g, '');
           const [hh, mm] = h.reminderTime.split(':');
           const startStr = `${dtDate}T${hh}${mm}00`;
           const endMins = (parseInt(hh, 10) * 60 + parseInt(mm, 10) + 15) % 1440;
@@ -5211,8 +5212,13 @@
             'BEGIN:VEVENT',
             `UID:${h.id}@weeklyreset.local`,
             `DTSTART;TZID=Asia/Kolkata:${startStr}`,
-            `DTEND;TZID=Asia/Kolkata:${endStr}`,
-            `RRULE:FREQ=WEEKLY;BYDAY=${byday}`,
+            `DTEND;TZID=Asia/Kolkata:${endStr}`
+          );
+          if (h.frequency !== 'once') {
+            const weekSunday = addDays(getWeekId(taskDateStr), 6).replace(/-/g, '');
+            lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${byday};UNTIL=${weekSunday}T235959Z`);
+          }
+          lines.push(
             `SUMMARY:Weekly Reset: ${safeTitle}`,
             'BEGIN:VALARM',
             'TRIGGER:PT0M',
