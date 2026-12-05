@@ -384,7 +384,7 @@
   </div>
 
   <!-- Toast Container -->
-  <div id="toast-root" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-root" class="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-[60] flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
     (function () {
@@ -842,7 +842,9 @@
           completionsByDate: {},
           reflections: {},
           weeklyMissions: {},
-          roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP))
+          roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
+          habitBreaks: [],
+          quickNotesByDate: {}
         };
       }
 
@@ -961,7 +963,9 @@
           completionsByDate: loaded.completionsByDate || {},
           reflections: loaded.reflections || {},
           weeklyMissions: loaded.weeklyMissions || {},
-          roadmap: Array.isArray(loaded.roadmap) ? loaded.roadmap : JSON.parse(JSON.stringify(DEFAULT_ROADMAP))
+          roadmap: Array.isArray(loaded.roadmap) ? loaded.roadmap : JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
+          habitBreaks: Array.isArray(loaded.habitBreaks) ? loaded.habitBreaks : [],
+          quickNotesByDate: loaded.quickNotesByDate && typeof loaded.quickNotesByDate === 'object' ? loaded.quickNotesByDate : {}
         };
       }
 
@@ -981,8 +985,55 @@
       /* =========================================================
          3. ANALYTICS & SCHEDULING CALCULATIONS
          ========================================================= */
+      function normalizeMatchText(str) {
+        return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+
+      function doesTextMatchBreak(candidateText, brk) {
+        const a = normalizeMatchText(candidateText);
+        const b = normalizeMatchText(brk && brk.title);
+        if (b.length < 2 || a.length < 2) return false;
+        return a.includes(b) || b.includes(a);
+      }
+
+      function doesHabitMatchBreak(title, tierId, categoryId, brk) {
+        if (brk && brk.tierId && brk.tierId !== 'none' && tierId === brk.tierId) return true;
+        if (brk && brk.title && brk.title.trim()) {
+          if (doesTextMatchBreak(title, brk)) return true;
+          if (tierId && doesTextMatchBreak(getTierMeta(tierId).label, brk)) return true;
+          if (categoryId && doesTextMatchBreak(getCategoryById(categoryId).name, brk)) return true;
+        }
+        return false;
+      }
+
+      function getBreakRange(brk) {
+        const start = (brk && brk.startDate) || todayIST;
+        const end = (brk && brk.endDate) || addDays(start, Math.max(1, Number(brk && brk.targetDays) || 7) - 1);
+        const days = Math.max(1, Math.round((parseDateStr(end) - parseDateStr(start)) / 86400000) + 1);
+        return { start, end, days };
+      }
+
+      function findActiveBreakForHabitOnDate(habit, dateStr) {
+        const list = Array.isArray(appState.habitBreaks) ? appState.habitBreaks : [];
+        return list.find(brk => {
+          if (!brk || brk.active === false) return false;
+          const { start, end } = getBreakRange(brk);
+          return dateStr >= start && dateStr <= end && doesHabitMatchBreak(habit.title, habit.tier, habit.categoryId, brk);
+        }) || null;
+      }
+
+      function findBlockingBreakForNewTask(taskTitle, tierId, categoryId) {
+        const list = Array.isArray(appState.habitBreaks) ? appState.habitBreaks : [];
+        return list.find(brk => {
+          if (!brk || brk.active === false) return false;
+          const { end } = getBreakRange(brk);
+          return (end >= todayIST || end >= selectedHabitDate) && doesHabitMatchBreak(taskTitle, tierId, categoryId, brk);
+        }) || null;
+      }
+
       function isHabitScheduledOnDate(habit, dateStr) {
         if (!habit || !habit.enabled) return false;
+        if (findActiveBreakForHabitOnDate(habit, dateStr)) return false;
         const dayIdx = getDayIndexMon0(dateStr);
         if (habit.frequency === 'daily') return true;
         if (habit.frequency === 'mon_sat') return dayIdx >= 0 && dayIdx <= 5;
@@ -1498,6 +1549,130 @@
       }
 
       /* =========================================================
+         5B. QUICK NOTES & EXTRA ERRANDS (EXCLUDED FROM PROGRESS %)
+         ========================================================= */
+      function getQuickNotesForDate(dateStr) {
+        if (!appState.quickNotesByDate || typeof appState.quickNotesByDate !== 'object') {
+          appState.quickNotesByDate = {};
+        }
+        if (!Array.isArray(appState.quickNotesByDate[dateStr])) {
+          return [];
+        }
+        return appState.quickNotesByDate[dateStr];
+      }
+
+      function renderQuickNotesCardHtml(dateStr, prefix) {
+        const items = getQuickNotesForDate(dateStr);
+        const doneCount = items.filter(x => x.done).length;
+        return `
+          <div class="surface-card p-5 border-sky-500/25">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="sticky-note" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Quick Notes & Extra Tasks (${escapeHtml(formatShortDate(dateStr))})</h3>
+                  <p class="text-[11px] text-[var(--text-muted)]">Daily extra errands (kapde dhona, paise nikalna, etc.) • <span class="text-sky-400 font-medium">Not counted in Progress %</span></p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs px-2.5 py-0.5 rounded-full surface-subtle text-[var(--text-secondary)] font-medium">${doneCount}/${items.length}</span>
+                ${doneCount > 0 ? `<button id="${prefix}-qn-clear-done" type="button" class="text-[11px] font-semibold text-red-400 hover:underline">Clear Done</button>` : ''}
+              </div>
+            </div>
+
+            <form id="${prefix}-qn-form" class="flex items-center gap-2 mb-3.5">
+              <input id="${prefix}-qn-input" type="text" required placeholder="Add extra task (e.g., Kapde dhone hain, Paise nikalne hain...)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm" />
+              <button type="submit" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold transition shrink-0">
+                Add
+              </button>
+            </form>
+
+            ${items.length === 0 ? `
+              <div class="py-4 text-center text-xs text-[var(--text-muted)]">
+                No extra notes for ${escapeHtml(formatShortDate(dateStr))} yet. Add anything that comes to mind!
+              </div>
+            ` : `
+              <div class="space-y-2">
+                ${items.map(item => `
+                  <div class="flex items-start justify-between gap-2.5 p-2.5 rounded-xl surface-subtle">
+                    <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
+                      <input type="checkbox" ${item.done ? 'checked' : ''} data-qn-toggle="${item.id}" data-qn-date="${dateStr}" class="custom-checkbox mt-0.5" />
+                      <div class="min-w-0 flex-1">
+                        <div class="text-xs sm:text-sm leading-snug ${item.done ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(item.text)}</div>
+                        ${item.addedAt ? `<div class="text-[10px] text-[var(--text-muted)] mt-0.5">${escapeHtml(item.addedAt)}</div>` : ''}
+                      </div>
+                    </label>
+                    <button type="button" data-qn-del="${item.id}" data-qn-date="${dateStr}" class="p-1 rounded text-[var(--text-muted)] hover:text-red-400 shrink-0" title="Delete note">
+                      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      function bindQuickNotesCard(container, dateStr, prefix) {
+        const form = document.getElementById(`${prefix}-qn-form`);
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const inp = document.getElementById(`${prefix}-qn-input`);
+            const text = inp ? inp.value.trim() : '';
+            if (!text) return;
+            if (!appState.quickNotesByDate) appState.quickNotesByDate = {};
+            if (!Array.isArray(appState.quickNotesByDate[dateStr])) appState.quickNotesByDate[dateStr] = [];
+            const nowIST = getISTNowParts();
+            appState.quickNotesByDate[dateStr].unshift({
+              id: uid('qn'),
+              text,
+              done: false,
+              addedAt: `${formatIST12Hour(nowIST.hour, nowIST.minute)} • ${getTimeSlotByHour(nowIST.hour)}`
+            });
+            persistState();
+            showToast('Extra note added (not counted in Progress %)');
+            renderCurrentView();
+          });
+        }
+
+        const clearBtn = document.getElementById(`${prefix}-qn-clear-done`);
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            if (!appState.quickNotesByDate || !Array.isArray(appState.quickNotesByDate[dateStr])) return;
+            appState.quickNotesByDate[dateStr] = appState.quickNotesByDate[dateStr].filter(x => !x.done);
+            persistState();
+            showToast('Cleared completed extra notes');
+            renderCurrentView();
+          });
+        }
+
+        container.querySelectorAll('[data-qn-toggle]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const d = cb.dataset.qnDate;
+            const list = getQuickNotesForDate(d);
+            const item = list.find(x => x.id === cb.dataset.qnToggle);
+            if (!item) return;
+            item.done = cb.checked;
+            persistState();
+            renderCurrentView();
+          });
+        });
+
+        container.querySelectorAll('[data-qn-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = btn.dataset.qnDate;
+            if (!appState.quickNotesByDate || !Array.isArray(appState.quickNotesByDate[d])) return;
+            appState.quickNotesByDate[d] = appState.quickNotesByDate[d].filter(x => x.id !== btn.dataset.qnDel);
+            persistState();
+            renderCurrentView();
+          });
+        });
+      }
+
+      /* =========================================================
          6. VIEW 1: DASHBOARD
          ========================================================= */
       function renderDashboard() {
@@ -1758,8 +1933,13 @@
                 `}
               </div>
             </div>
+
+            <!-- Separate Quick Notes & Extra Errands Checklist -->
+            ${renderQuickNotesCardHtml(focusDate, 'dash')}
           </div>
         `;
+
+        bindQuickNotesCard(container, focusDate, 'dash');
 
         const reflBtn = document.getElementById('dash-go-reflection');
         if (reflBtn) reflBtn.addEventListener('click', () => navigateTo('reflection'));
@@ -1786,6 +1966,95 @@
             toggleMissionTaskCompletion(selectedWeekId, cb.dataset.dashMission, cb.dataset.date);
             renderCurrentView();
           });
+        });
+      }
+
+      function getActiveBreaksForDate(dateStr) {
+        const list = Array.isArray(appState.habitBreaks) ? appState.habitBreaks : [];
+        return list.filter(b => {
+          if (!b || !b.active) return false;
+          const start = b.startDate || todayIST;
+          const days = Math.max(1, Number(b.targetDays) || 7);
+          const end = addDays(start, days - 1);
+          return dateStr >= start && dateStr <= end;
+        });
+      }
+
+      function getBreakDayInfo(b, dateStr) {
+        const start = b.startDate || todayIST;
+        const totalDays = Math.max(1, Number(b.targetDays) || 7);
+        const end = addDays(start, totalDays - 1);
+        const diffMs = parseDateStr(dateStr) - parseDateStr(start);
+        const currentDay = Math.min(totalDays, Math.max(1, Math.floor(diffMs / 86400000) + 1));
+        const cleanCount = Object.keys(b.cleanDates || {}).filter(d => b.cleanDates[d]).length;
+        const pct = Math.min(100, Math.round((cleanCount / totalDays) * 100));
+        return { start, end, totalDays, currentDay, cleanCount, pct, remainingDays: Math.max(0, totalDays - cleanCount) };
+      }
+
+      function openEditBreakModal(brk) {
+        const range = getBreakRange(brk);
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">Edit Break Dates</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="edit-break-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Kya break / pause karna hai? (Optional if Priority selected)</label>
+              <input id="eb-title" type="text" value="${escapeHtml(brk.title || '')}" placeholder="Custom text (optional)" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level Lock</label>
+              <select id="eb-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                <option value="none" ${!brk.tierId || brk.tierId === 'none' ? 'selected' : ''}>Custom Text Only</option>
+                <option value="main_goal" ${brk.tierId === 'main_goal' ? 'selected' : ''}>1. Main Goal</option>
+                <option value="p1" ${brk.tierId === 'p1' ? 'selected' : ''}>2. Priority 1 – Most Important</option>
+                <option value="deep_work" ${brk.tierId === 'deep_work' ? 'selected' : ''}>3. Deep Work (1 Hour)</option>
+                <option value="core" ${brk.tierId === 'core' ? 'selected' : ''}>4. Core Daily Habit</option>
+                <option value="p2" ${brk.tierId === 'p2' ? 'selected' : ''}>5. Priority 2 – Skill Improvement</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">From Date</label>
+                <input id="eb-start" type="date" required value="${escapeHtml(range.start)}" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">To Date</label>
+                <input id="eb-end" type="date" required value="${escapeHtml(range.end)}" class="w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm" />
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">Save</button>
+            </div>
+          </form>
+        `);
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('edit-break-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = document.getElementById('eb-title').value.trim();
+          const tierId = document.getElementById('eb-tier').value || 'none';
+          const st = document.getElementById('eb-start').value;
+          const en = document.getElementById('eb-end').value;
+          if ((!t && tierId === 'none') || !st || !en) {
+            showToast('Write text or select a Priority Level', 'error');
+            return;
+          }
+          if (en < st) {
+            showToast('To Date must be on or after From Date', 'error');
+            return;
+          }
+          brk.title = t || getTierMeta(tierId).label;
+          brk.tierId = tierId;
+          brk.startDate = st;
+          brk.endDate = en;
+          brk.targetDays = Math.max(1, Math.round((parseDateStr(en) - parseDateStr(st)) / 86400000) + 1);
+          persistState();
+          closeModal();
+          showToast(`Break updated: ${t} (${formatShortDate(st)} – ${formatShortDate(en)})`);
+          renderCurrentView();
         });
       }
 
@@ -1840,6 +2109,51 @@
                 <i data-lucide="plus" class="w-4 h-4"></i>
                 <span>${isSelectedSunday ? 'Add Sunday Task' : 'Add New Task'}</span>
               </button>
+            </div>
+
+            <!-- Simple Habit Break Box with From-To Date Lock (Top of Habits Section) -->
+            <div class="surface-card border-amber-500/30 p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1 flex items-center gap-1.5">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                <span>Is Baar Kya Break / Pause Karna Hai?</span>
+              </div>
+              <p class="text-[11px] text-[var(--text-muted)] mb-3">Jo task yahan date-wise break par daloge, wo un dates par pause rahega aur jab tak delete nahi karoge tab tak add nahi ho sakta.</p>
+              <form id="quick-break-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <input id="qb-title" type="text" placeholder="Kya break karna hai? (likho ya side se Priority chuno)" class="sm:col-span-4 px-3.5 py-2 rounded-xl text-xs sm:text-sm" />
+                <select id="qb-tier" class="sm:col-span-3 px-2.5 py-2 rounded-xl text-xs" title="Priority Level break">
+                  <option value="none">Priority: Custom Text</option>
+                  <option value="main_goal">1. Main Goal</option>
+                  <option value="p1">2. Priority 1</option>
+                  <option value="deep_work">3. Deep Work (1 Hour)</option>
+                  <option value="core">4. Core Daily Habit</option>
+                  <option value="p2">5. Priority 2</option>
+                </select>
+                <input id="qb-start" type="date" required value="${escapeHtml(selectedHabitDate)}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="From Date" />
+                <input id="qb-end" type="date" required value="${escapeHtml(addDays(selectedHabitDate, 6))}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="To Date" />
+                <button type="submit" class="sm:col-span-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs sm:text-sm font-bold transition shrink-0">
+                  Save
+                </button>
+              </form>
+
+              ${(appState.habitBreaks || []).length > 0 ? `
+                <div class="mt-3 space-y-2">
+                  ${(appState.habitBreaks || []).map(b => {
+                    const r = getBreakRange(b);
+                    return `
+                      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30">
+                        <div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">
+                          <span class="text-xs sm:text-sm font-semibold text-amber-300 truncate">Paused / Locked: ${escapeHtml(b.title)}</span>
+                          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-400 shrink-0">${escapeHtml(formatShortDate(r.start))} → ${escapeHtml(formatShortDate(r.end))} (${r.days}d)</span>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <button data-edit-break="${b.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit dates"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                          <button data-delete-break="${b.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400" title="Delete break to unlock"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
             </div>
 
             <!-- Date-wise 7-day Strip (Mon -> Sun) -->
@@ -2082,6 +2396,9 @@
               `}
             </div>
 
+            <!-- Separate Quick Notes & Extra Errands Checklist -->
+            ${renderQuickNotesCardHtml(selectedHabitDate, 'habits')}
+
             ${unscheduledForDay.length > 0 ? `
               <div class="surface-card p-5">
                 <div class="flex items-center justify-between mb-3">
@@ -2121,8 +2438,87 @@
         `;
 
         // Bind events
+        bindQuickNotesCard(container, selectedHabitDate, 'habits');
         document.getElementById('add-habit-btn').addEventListener('click', () => {
           openHabitModal(null, isSelectedSunday ? 'sunday' : 'mon_sat');
+        });
+
+        const qbForm = document.getElementById('quick-break-form');
+        if (qbForm) {
+          qbForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const rawTitle = document.getElementById('qb-title').value.trim();
+            const tierId = document.getElementById('qb-tier').value || 'none';
+            const startDate = document.getElementById('qb-start').value || selectedHabitDate;
+            const endDate = document.getElementById('qb-end').value || addDays(startDate, 6);
+            if (!rawTitle && tierId === 'none') {
+              showToast('Kya break karna hai likho ya Priority Level chuno', 'error');
+              return;
+            }
+            if (endDate < startDate) {
+              showToast('To Date must be on or after From Date', 'error');
+              return;
+            }
+            const displayTitle = rawTitle || getTierMeta(tierId).label;
+            const targetDays = Math.max(1, Math.round((parseDateStr(endDate) - parseDateStr(startDate)) / 86400000) + 1);
+            if (!Array.isArray(appState.habitBreaks)) appState.habitBreaks = [];
+            appState.habitBreaks.unshift({
+              id: uid('brk'),
+              title: displayTitle,
+              tierId,
+              startDate,
+              endDate,
+              targetDays,
+              active: true
+            });
+            persistState();
+            showToast(`Locked & Paused: "${displayTitle}" (${formatShortDate(startDate)} – ${formatShortDate(endDate)})`);
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        }
+
+        container.querySelectorAll('[data-break-clean]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const brk = (appState.habitBreaks || []).find(x => x.id === cb.dataset.breakClean);
+            if (!brk) return;
+            if (!brk.cleanDates) brk.cleanDates = {};
+            if (cb.checked) {
+              brk.cleanDates[selectedHabitDate] = true;
+              showToast(`Great discipline! Clean day logged for "${brk.title}"`);
+            } else {
+              delete brk.cleanDates[selectedHabitDate];
+            }
+            persistState();
+            renderHabits();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        });
+
+        container.querySelectorAll('[data-edit-break]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const brk = (appState.habitBreaks || []).find(x => x.id === btn.dataset.editBreak);
+            if (brk) openEditBreakModal(brk);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-break]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const brk = (appState.habitBreaks || []).find(x => x.id === btn.dataset.deleteBreak);
+            if (!brk) return;
+            openConfirmModal(
+              'Delete Habit Break?',
+              `Remove "${brk.title}" from your Break Box?`,
+              'Delete Break',
+              () => {
+                appState.habitBreaks = (appState.habitBreaks || []).filter(x => x.id !== brk.id);
+                persistState();
+                showToast('Habit break removed');
+                renderHabits();
+                if (window.lucide) window.lucide.createIcons();
+              }
+            );
+          });
         });
 
         const sunReflBtn = document.getElementById('habits-open-sunday-reflection');
@@ -2227,6 +2623,7 @@
       function renderHabitRow(h, isDone, isUnscheduled = false) {
         const cat = getCategoryById(h.categoryId);
         const tm = getTierMeta(h.tier);
+        const pausedByBreak = findActiveBreakForHabitOnDate(h, selectedHabitDate);
         return `
           <div class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl surface-subtle ${isDone ? '' : tm.borderAccent} hover:border-[var(--border-strong)] transition">
             <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -2263,6 +2660,12 @@
                     <span class="inline-flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
                       <i data-lucide="clock" class="w-2.5 h-2.5"></i>
                       Added ${escapeHtml(h.createdAtLabel)}
+                    </span>
+                  ` : ''}
+                  ${pausedByBreak ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/35 text-amber-400 text-[10px] font-semibold">
+                      <i data-lucide="lock" class="w-3 h-3"></i>
+                      On Break (${escapeHtml(formatShortDate(getBreakRange(pausedByBreak).start))} – ${escapeHtml(formatShortDate(getBreakRange(pausedByBreak).end))})
                     </span>
                   ` : ''}
                 </div>
@@ -2372,6 +2775,8 @@
               <input id="hm-reminder" type="time" value="${escapeHtml(habit ? (habit.reminderTime || '') : '')}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
             </div>
 
+            <div id="hm-block-error" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500/40 text-red-400 text-xs font-semibold leading-relaxed"></div>
+
             <div class="flex items-center justify-end gap-2 pt-2">
               <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm font-medium surface-subtle text-[var(--text-secondary)]">Cancel</button>
               <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save Changes' : 'Add Task'}</button>
@@ -2394,6 +2799,21 @@
           if (!title) return;
           const selectedTier = document.getElementById('hm-tier').value;
           const categoryId = document.getElementById('hm-category').value;
+          const errBox = document.getElementById('hm-block-error');
+          if (!isEdit) {
+            const blocker = findBlockingBreakForNewTask(title, selectedTier, categoryId);
+            if (blocker) {
+              const br = getBreakRange(blocker);
+              const msg = `Blocked! "${blocker.title}" is paused/locked from ${formatShortDate(br.start)} to ${formatShortDate(br.end)}. Delete it from the Break Box first to add this task.`;
+              if (errBox) {
+                errBox.textContent = msg;
+                errBox.classList.remove('hidden');
+              }
+              showToast(msg, 'error');
+              return;
+            }
+          }
+          if (errBox) errBox.classList.add('hidden');
           const frequency = freqSel.value;
           const reminderTime = document.getElementById('hm-reminder').value || '';
           let selectedDays = [0,1,2,3,4,5];
