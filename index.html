@@ -982,19 +982,26 @@
         return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
       }
 
-      function doesTextMatchBreak(candidateText, brk) {
+      function doesTextMatchBreak(candidateText, breakText) {
         const a = normalizeMatchText(candidateText);
-        const b = normalizeMatchText(brk && brk.title);
+        const b = normalizeMatchText(breakText);
         if (b.length < 2 || a.length < 2) return false;
-        return a.includes(b) || b.includes(a);
+        return a.includes(b);
       }
 
       function doesHabitMatchBreak(title, tierId, categoryId, brk) {
-        if (brk && brk.tierId && brk.tierId !== 'none' && tierId === brk.tierId) return true;
-        if (brk && brk.title && brk.title.trim()) {
-          if (doesTextMatchBreak(title, brk)) return true;
-          if (tierId && doesTextMatchBreak(getTierMeta(tierId).label, brk)) return true;
-          if (categoryId && doesTextMatchBreak(getCategoryById(categoryId).name, brk)) return true;
+        if (!brk) return false;
+        // 1. Exact Category lock
+        if (brk.categoryId && brk.categoryId !== 'none' && categoryId === brk.categoryId) {
+          return true;
+        }
+        // 2. Exact Typed Text lock (matches task title or category name — never unrelated priorities)
+        const textToMatch = typeof brk.customText === 'string'
+          ? brk.customText.trim()
+          : (brk.categoryId && brk.categoryId !== 'none' ? '' : String(brk.title || '').replace(/^\d+\.\s*/, '').trim());
+        if (textToMatch.length >= 2) {
+          if (doesTextMatchBreak(title, textToMatch)) return true;
+          if (categoryId && doesTextMatchBreak(getCategoryById(categoryId).name, textToMatch)) return true;
         }
         return false;
       }
@@ -2006,14 +2013,14 @@
           </div>
           <form id="edit-break-form" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Kya break / pause karna hai? (Optional if Priority selected)</label>
-              <input id="eb-title" type="text" value="${escapeHtml(brk.title || '')}" placeholder="Custom text (optional)" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Kya break / pause karna hai? (Custom Text)</label>
+              <input id="eb-title" type="text" value="${escapeHtml(typeof brk.customText === 'string' ? brk.customText : (brk.title || ''))}" placeholder="e.g., Deep Work, Reels..." class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level Lock</label>
-              <select id="eb-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
-                <option value="none" ${!brk.tierId || brk.tierId === 'none' ? 'selected' : ''}>Custom Text Only</option>
-                ${getPrioritiesList().map(p => `<option value="${p.id}" ${brk.tierId === p.id ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Category Lock</label>
+              <select id="eb-cat" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
+                <option value="none" ${!brk.categoryId || brk.categoryId === 'none' ? 'selected' : ''}>None (Custom Text Only)</option>
+                ${appState.categories.map(c => `<option value="${c.id}" ${brk.categoryId === c.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
               </select>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -2037,19 +2044,22 @@
         document.getElementById('edit-break-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const t = document.getElementById('eb-title').value.trim();
-          const tierId = document.getElementById('eb-tier').value || 'none';
+          const catId = document.getElementById('eb-cat').value || 'none';
           const st = document.getElementById('eb-start').value;
           const en = document.getElementById('eb-end').value;
-          if ((!t && tierId === 'none') || !st || !en) {
-            showToast('Write text or select a Priority Level', 'error');
+          if ((!t && catId === 'none') || !st || !en) {
+            showToast('Write text or select a Category', 'error');
             return;
           }
           if (en < st) {
             showToast('To Date must be on or after From Date', 'error');
             return;
           }
-          brk.title = t || getTierMeta(tierId).label;
-          brk.tierId = tierId;
+          const catName = catId !== 'none' ? getCategoryById(catId).name : '';
+          brk.customText = t;
+          brk.categoryId = catId;
+          brk.tierId = 'none';
+          brk.title = t && catName ? `${t} + ${catName}` : (t || catName);
           brk.startDate = st;
           brk.endDate = en;
           brk.targetDays = Math.max(1, Math.round((parseDateStr(en) - parseDateStr(st)) / 86400000) + 1);
@@ -2117,10 +2127,10 @@
               </div>
               <p class="text-[11px] text-[var(--text-muted)] mb-3">Jo task yahan date-wise break par daloge, wo un dates par pause rahega aur jab tak delete nahi karoge tab tak add nahi ho sakta.</p>
               <form id="quick-break-form" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <input id="qb-title" type="text" placeholder="Kya break karna hai? (likho ya side se Priority chuno)" class="sm:col-span-4 px-3.5 py-2 rounded-xl text-xs sm:text-sm" />
-                <select id="qb-tier" class="sm:col-span-3 px-2.5 py-2 rounded-xl text-xs" title="Priority Level break">
-                  <option value="none">Priority: Custom Text</option>
-                  ${getPrioritiesList().map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join('')}
+                <input id="qb-title" type="text" placeholder="Kya break karna hai? (likho ya Category chuno)" class="sm:col-span-4 px-3.5 py-2 rounded-xl text-xs sm:text-sm" />
+                <select id="qb-cat" class="sm:col-span-3 px-2.5 py-2 rounded-xl text-xs" title="Category lock">
+                  <option value="none">Category: Custom Text Only</option>
+                  ${appState.categories.map(c => `<option value="${c.id}">Category: ${escapeHtml(c.name)}</option>`).join('')}
                 </select>
                 <input id="qb-start" type="date" required value="${escapeHtml(selectedHabitDate)}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="From Date" />
                 <input id="qb-end" type="date" required value="${escapeHtml(addDays(selectedHabitDate, 6))}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="To Date" />
@@ -2375,24 +2385,27 @@
           qbForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const rawTitle = document.getElementById('qb-title').value.trim();
-            const tierId = document.getElementById('qb-tier').value || 'none';
+            const categoryId = document.getElementById('qb-cat').value || 'none';
             const startDate = document.getElementById('qb-start').value || selectedHabitDate;
             const endDate = document.getElementById('qb-end').value || addDays(startDate, 6);
-            if (!rawTitle && tierId === 'none') {
-              showToast('Kya break karna hai likho ya Priority Level chuno', 'error');
+            if (!rawTitle && categoryId === 'none') {
+              showToast('Kya break karna hai likho ya Category chuno', 'error');
               return;
             }
             if (endDate < startDate) {
               showToast('To Date must be on or after From Date', 'error');
               return;
             }
-            const displayTitle = rawTitle || getTierMeta(tierId).label;
+            const catName = categoryId !== 'none' ? getCategoryById(categoryId).name : '';
+            const displayTitle = rawTitle && catName ? `${rawTitle} + ${catName}` : (rawTitle || catName);
             const targetDays = Math.max(1, Math.round((parseDateStr(endDate) - parseDateStr(startDate)) / 86400000) + 1);
             if (!Array.isArray(appState.habitBreaks)) appState.habitBreaks = [];
             appState.habitBreaks.unshift({
               id: uid('brk'),
               title: displayTitle,
-              tierId,
+              customText: rawTitle,
+              categoryId,
+              tierId: 'none',
               startDate,
               endDate,
               targetDays,
