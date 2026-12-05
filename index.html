@@ -3230,6 +3230,12 @@
                   ${existing.updatedAt ? `Last saved: ${new Date(existing.updatedAt).toLocaleString('en-IN', { timeZone: IST_TZ })}` : 'Not saved yet for this week'}
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                  ${existing.updatedAt ? `
+                    <button type="button" id="delete-current-reflection-btn" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-semibold transition">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      <span>Delete</span>
+                    </button>
+                  ` : ''}
                   <button type="submit" id="save-reflection-only-btn" class="px-4 py-2.5 rounded-xl surface-card hover:border-[var(--border-strong)] text-sm font-semibold text-[var(--text-primary)] transition">
                     Save Reflection
                   </button>
@@ -3263,9 +3269,14 @@
                           <span class="text-xs font-bold text-emerald-500">${escapeHtml(formatWeekRange(r.weekId))}</span>
                           <span class="text-[11px] text-[var(--text-muted)]">• Sunday, ${escapeHtml(formatHumanDate(r.sundayDate || addDays(r.weekId, 6), false))}</span>
                         </div>
-                        <button data-open-refl-week="${r.weekId}" class="text-xs font-medium text-emerald-500 hover:underline">
-                          ${r.weekId === selectedWeekId ? 'Currently Viewing' : 'Open & Edit →'}
-                        </button>
+                        <div class="flex items-center gap-2">
+                          <button data-open-refl-week="${r.weekId}" class="text-xs font-medium text-emerald-500 hover:underline">
+                            ${r.weekId === selectedWeekId ? 'Currently Viewing' : 'Open & Edit →'}
+                          </button>
+                          <button data-delete-refl-week="${r.weekId}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400 hover:bg-red-500/10 transition" title="Delete this reflection" aria-label="Delete reflection">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
                       </div>
                       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                         <div>
@@ -3326,6 +3337,42 @@
             return;
           }
           openGeneratedPlanPreviewModal(nextWeekId, q3, generatedTasks);
+        });
+
+        const delCurrBtn = document.getElementById('delete-current-reflection-btn');
+        if (delCurrBtn) {
+          delCurrBtn.addEventListener('click', () => {
+            openConfirmModal(
+              'Delete This Reflection?',
+              `Delete the saved Sunday Reflection for ${formatWeekRange(selectedWeekId)}?`,
+              'Delete Reflection',
+              () => {
+                delete appState.reflections[selectedWeekId];
+                persistState();
+                showToast('Reflection deleted');
+                renderReflection();
+                if (window.lucide) window.lucide.createIcons();
+              }
+            );
+          });
+        }
+
+        container.querySelectorAll('[data-delete-refl-week]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const wId = btn.dataset.deleteReflWeek;
+            openConfirmModal(
+              'Delete Saved Reflection?',
+              `Are you sure you want to delete the saved reflection for ${formatWeekRange(wId)}?`,
+              'Delete Reflection',
+              () => {
+                delete appState.reflections[wId];
+                persistState();
+                showToast('Saved reflection deleted');
+                renderReflection();
+                if (window.lucide) window.lucide.createIcons();
+              }
+            );
+          });
         });
 
         container.querySelectorAll('[data-open-refl-week]').forEach(btn => {
