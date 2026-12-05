@@ -5180,7 +5180,6 @@
           showToast('First set a Reminder Time on at least one task in Daily Habits (Edit)', 'error');
           return;
         }
-        const icsDays = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
         const lines = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
@@ -5189,45 +5188,53 @@
           'X-WR-TIMEZONE:Asia/Kolkata'
         ];
 
+        let totalEvents = 0;
         habitsWithTime.forEach(h => {
-          const taskDateStr = (h.startDate && /^\d{4}-\d{2}-\d{2}$/.test(h.startDate)) ? h.startDate : todayIST;
-          const dtDate = taskDateStr.replace(/-/g, '');
           const [hh, mm] = h.reminderTime.split(':');
-          const startStr = `${dtDate}T${hh}${mm}00`;
           const endMins = (parseInt(hh, 10) * 60 + parseInt(mm, 10) + 15) % 1440;
           const eh = String(Math.floor(endMins / 60)).padStart(2, '0');
           const em = String(endMins % 60).padStart(2, '0');
-          const endStr = `${dtDate}T${eh}${em}00`;
-
-          let daysArr = [0,1,2,3,4,5];
-          if (h.frequency === 'daily') daysArr = [0,1,2,3,4,5,6];
-          else if (h.frequency === 'weekdays') daysArr = [0,1,2,3,4];
-          else if (h.frequency === 'sunday') daysArr = [6];
-          else if (h.frequency === 'weekends') daysArr = [5,6];
-          else if (Array.isArray(h.days) && h.days.length) daysArr = h.days;
-
-          const byday = daysArr.map(i => icsDays[i]).join(',');
           const safeTitle = h.title.replace(/[,;\n]/g, ' ');
-          lines.push(
-            'BEGIN:VEVENT',
-            `UID:${h.id}@weeklyreset.local`,
-            `DTSTART;TZID=Asia/Kolkata:${startStr}`,
-            `DTEND;TZID=Asia/Kolkata:${endStr}`
-          );
-          if (h.frequency !== 'once') {
-            const weekSunday = addDays(getWeekId(taskDateStr), 6).replace(/-/g, '');
-            lines.push(`RRULE:FREQ=WEEKLY;BYDAY=${byday};UNTIL=${weekSunday}T235959Z`);
+
+          // Determine exact individual dates (NO RRULE = zero chance of repeating into next month/year!)
+          const baseDate = (h.startDate && /^\d{4}-\d{2}-\d{2}$/.test(h.startDate)) ? h.startDate : todayIST;
+          let targetDates = [];
+          if (h.frequency === 'once') {
+            if (isHabitScheduledOnDate(h, baseDate)) targetDates = [baseDate];
+          } else {
+            // Next 7 days starting from baseDate (or selected week), strictly filtered by isHabitScheduledOnDate
+            const startFrom = baseDate >= todayIST ? baseDate : todayIST;
+            for (let i = 0; i < 7; i++) {
+              const d = addDays(startFrom, i);
+              if (isHabitScheduledOnDate(h, d)) targetDates.push(d);
+            }
           }
-          lines.push(
-            `SUMMARY:Weekly Reset: ${safeTitle}`,
-            'BEGIN:VALARM',
-            'TRIGGER:PT0M',
-            'ACTION:DISPLAY',
-            `DESCRIPTION:${safeTitle}`,
-            'END:VALARM',
-            'END:VEVENT'
-          );
+
+          targetDates.forEach(dStr => {
+            const dtDate = dStr.replace(/-/g, '');
+            const startStr = `${dtDate}T${hh}${mm}00`;
+            const endStr = `${dtDate}T${eh}${em}00`;
+            totalEvents++;
+            lines.push(
+              'BEGIN:VEVENT',
+              `UID:${h.id}_${dtDate}@weeklyreset.local`,
+              `DTSTART;TZID=Asia/Kolkata:${startStr}`,
+              `DTEND;TZID=Asia/Kolkata:${endStr}`,
+              `SUMMARY:Weekly Reset: ${safeTitle}`,
+              'BEGIN:VALARM',
+              'TRIGGER:PT0M',
+              'ACTION:DISPLAY',
+              `DESCRIPTION:${safeTitle}`,
+              'END:VALARM',
+              'END:VEVENT'
+            );
+          });
         });
+
+        if (totalEvents === 0) {
+          showToast('No scheduled reminder dates found in the next 7 days', 'error');
+          return;
+        }
 
         lines.push('END:VCALENDAR');
         try {
@@ -5240,7 +5247,7 @@
           a.click();
           a.remove();
           URL.revokeObjectURL(url);
-          showToast(`Exported ${habitsWithTime.length} reminder(s) for Phone/Google Calendar!`);
+          showToast(`Exported ${totalEvents} exact reminder(s) (no infinite repeat)!`);
         } catch (_) {
           showToast('Could not export .ics file', 'error');
         }
