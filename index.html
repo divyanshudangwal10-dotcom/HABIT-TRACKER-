@@ -649,6 +649,7 @@
         { id: 'cat_study', name: 'Study', color: '#f43f5e' },
         { id: 'cat_fitness', name: 'Fitness', color: '#f59e0b' },
         { id: 'cat_computer', name: 'Computer & Skills', color: '#38bdf8' },
+        { id: 'cat_deep_work', name: 'Deep Work (1 Hour)', color: '#8b5cf6' },
         { id: 'cat_reading', name: 'Reading', color: '#a855f7' },
         { id: 'cat_personal', name: 'Personal Development', color: '#10b981' },
         { id: 'cat_other', name: 'Other', color: '#64748b' }
@@ -710,9 +711,9 @@
         },
         {
           id: 'hab_core_books',
-          title: 'Read Improvement Books – Especially Deep Work and other personal development books',
+          title: 'Deep Work (1 Hour) – Read Improvement Books & Focused Study',
           tier: 'core',
-          categoryId: 'cat_reading',
+          categoryId: 'cat_deep_work',
           frequency: 'mon_sat',
           days: [0,1,2,3,4,5],
           enabled: true,
@@ -909,16 +910,28 @@
         }
 
         const def = createDefaultState();
-        const normalizedHabits = (Array.isArray(loaded.habits) ? loaded.habits : def.habits).map(h => ({
-          ...h,
-          tier: h.tier && TIER_META[h.tier] ? h.tier : 'core'
-        }));
+        const mergedCategories = Array.isArray(loaded.categories) && loaded.categories.length ? [...loaded.categories] : [...def.categories];
+        if (!mergedCategories.some(c => c.id === 'cat_deep_work')) {
+          mergedCategories.splice(3, 0, { id: 'cat_deep_work', name: 'Deep Work (1 Hour)', color: '#8b5cf6' });
+        }
+
+        const normalizedHabits = (Array.isArray(loaded.habits) ? loaded.habits : def.habits).map(h => {
+          const updated = {
+            ...h,
+            tier: h.tier && TIER_META[h.tier] ? h.tier : 'core'
+          };
+          if (updated.id === 'hab_core_books' && updated.title === 'Read Improvement Books – Especially Deep Work and other personal development books') {
+            updated.title = 'Deep Work (1 Hour) – Read Improvement Books & Focused Study';
+            updated.categoryId = 'cat_deep_work';
+          }
+          return updated;
+        });
 
         appState = {
           ...def,
           ...loaded,
           settings: { ...def.settings, ...(loaded.settings || {}) },
-          categories: Array.isArray(loaded.categories) && loaded.categories.length ? loaded.categories : def.categories,
+          categories: mergedCategories,
           habits: normalizedHabits,
           completionsByDate: loaded.completionsByDate || {},
           reflections: loaded.reflections || {},
