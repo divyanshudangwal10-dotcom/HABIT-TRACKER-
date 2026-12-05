@@ -866,7 +866,8 @@
       let habitSearchQuery = '';
       let roadmapHorizonFilter = 'all';
       let roadmapStatusFilter = 'all';
-      let roadmapSubTab = 'roadmap'; // 'roadmap' | 'lifecontrol' 
+      let roadmapSubTab = 'roadmap'; // 'roadmap' | 'lifecontrol'
+      let dashLifeControlOpen = false;
       let chartInstances = {};
       let idbHandle = null;
 
@@ -1711,6 +1712,160 @@
         });
       }
 
+      function renderDashboardLifeControlHtml() {
+        const items = Array.isArray(appState.lifeLimits) ? appState.lifeLimits : [];
+        return `
+          <div class="surface-card border-rose-500/30 overflow-hidden">
+            <button id="dash-lc-toggle-btn" type="button" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition" aria-expanded="${dashLifeControlOpen ? 'true' : 'false'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <h2 class="text-lg sm:text-xl font-extrabold tracking-wide uppercase text-[var(--text-primary)]">LIFE CONTROL</h2>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400">${items.length} tracked</span>
+                  </div>
+                  <p class="text-xs text-[var(--text-muted)] truncate">Quit & limit tracker • Tap arrow to ${dashLifeControlOpen ? 'collapse' : 'expand'}</p>
+                </div>
+              </div>
+              <div class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--text-primary)] shrink-0 transition-transform duration-200 ${dashLifeControlOpen ? 'rotate-180' : ''}">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </div>
+            </button>
+
+            ${dashLifeControlOpen ? `
+              <div class="px-5 pb-5 pt-2 border-t border-[var(--border-subtle)] space-y-4 fade-in">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs text-[var(--text-secondary)]">Separate from Daily Habits Progress %</span>
+                  <button id="dash-add-lifelimit-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Item
+                  </button>
+                </div>
+
+                ${items.length === 0 ? `
+                  <div class="py-4 text-center text-xs text-[var(--text-muted)]">No Life Control items yet. Tap "Add Item" to create one.</div>
+                ` : `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    ${items.map(item => {
+                      const hist = Array.isArray(item.history) ? item.history : [];
+                      const lastEntry = hist[0] || null;
+                      const isQuit = item.ruleType === 'quit';
+                      const gap = Math.max(1, Number(item.intervalDays) || 30);
+                      let nextAllowed = null;
+                      let daysLeft = 0;
+                      let isAllowedNow = !isQuit;
+                      let daysSinceLast = 0;
+
+                      if (lastEntry) {
+                        daysSinceLast = Math.max(0, Math.round((parseDateStr(todayIST) - parseDateStr(lastEntry.date)) / 86400000));
+                        if (!isQuit) {
+                          nextAllowed = addDays(lastEntry.date, gap);
+                          daysLeft = Math.round((parseDateStr(nextAllowed) - parseDateStr(todayIST)) / 86400000);
+                          isAllowedNow = daysLeft <= 0;
+                        }
+                      }
+
+                      return `
+                        <div class="p-4 rounded-xl surface-subtle flex flex-col justify-between gap-3">
+                          <div>
+                            <div class="flex items-start justify-between gap-2">
+                              <div>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider ${
+                                  isQuit ? 'bg-rose-500/15 text-rose-400' : (isAllowedNow ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400')
+                                }">${isQuit ? 'Complete Quit' : `Every ${gap} Days`}</span>
+                                <div class="mt-1 text-sm font-bold text-[var(--text-primary)]">${escapeHtml(item.title)}</div>
+                              </div>
+                              <div class="flex items-center gap-1 shrink-0">
+                                <button data-dash-ll-edit="${item.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button data-dash-ll-del="${item.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                              </div>
+                            </div>
+                            <div class="mt-2.5 space-y-1 text-xs">
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[var(--text-muted)]">Last Date:</span>
+                                <span class="font-semibold text-[var(--text-primary)]">${lastEntry ? `${escapeHtml(formatShortDate(lastEntry.date))} (${daysSinceLast}d ago)` : 'Never logged'}</span>
+                              </div>
+                              <div class="flex items-center justify-between gap-2">
+                                <span class="text-[var(--text-muted)]">${isQuit ? 'Clean Streak:' : 'Next Allowed:'}</span>
+                                <span class="font-bold ${isQuit || isAllowedNow ? 'text-emerald-400' : 'text-amber-400'}">
+                                  ${isQuit
+                                    ? (lastEntry ? `${daysSinceLast} days clean` : '100% Clean')
+                                    : (nextAllowed ? (isAllowedNow ? 'Allowed Today!' : `${escapeHtml(formatShortDate(nextAllowed))} (${daysLeft}d left)`) : 'Allowed Anytime')}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
+                            <button data-dash-ll-log="${item.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
+                              <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> Log Date
+                            </button>
+                            ${!isQuit && nextAllowed ? `
+                              <button data-dash-ll-ics="${item.id}" data-next-date="${nextAllowed}" class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg surface-card text-xs font-semibold text-emerald-400 hover:border-emerald-500/40 transition">
+                                <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i> Reminder
+                              </button>
+                            ` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                `}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function bindDashboardLifeControl(container) {
+        const toggleBtn = document.getElementById('dash-lc-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            dashLifeControlOpen = !dashLifeControlOpen;
+            renderDashboard();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        }
+        const addBtn = document.getElementById('dash-add-lifelimit-btn');
+        if (addBtn) addBtn.addEventListener('click', () => openLifeLimitModal(null));
+
+        container.querySelectorAll('[data-dash-ll-log]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = (appState.lifeLimits || []).find(x => x.id === btn.dataset.dashLlLog);
+            if (it) openLogLifeLimitModal(it);
+          });
+        });
+        container.querySelectorAll('[data-dash-ll-ics]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = (appState.lifeLimits || []).find(x => x.id === btn.dataset.dashLlIcs);
+            if (it) exportSingleLifeLimitICS(it, btn.dataset.nextDate);
+          });
+        });
+        container.querySelectorAll('[data-dash-ll-edit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = (appState.lifeLimits || []).find(x => x.id === btn.dataset.dashLlEdit);
+            if (it) openLifeLimitModal(it);
+          });
+        });
+        container.querySelectorAll('[data-dash-ll-del]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const it = (appState.lifeLimits || []).find(x => x.id === btn.dataset.dashLlDel);
+            if (!it) return;
+            openConfirmModal(
+              'Delete Life Control Item?',
+              `Delete "${it.title}" and its date history?`,
+              'Delete',
+              () => {
+                appState.lifeLimits = (appState.lifeLimits || []).filter(x => x.id !== it.id);
+                persistState();
+                showToast('Item deleted');
+                renderCurrentView();
+              }
+            );
+          });
+        });
+      }
+
       /* =========================================================
          6. VIEW 1: DASHBOARD
          ========================================================= */
@@ -1740,6 +1895,9 @@
         const container = document.getElementById('view-container');
         container.innerHTML = `
           <div class="space-y-6">
+            <!-- Collapsible LIFE CONTROL Section at Top of Home Page -->
+            ${renderDashboardLifeControlHtml()}
+
             ${isSunday && isViewingCurrentWeek ? `
               <div class="surface-card emerald-glow border-emerald-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-transparent to-transparent">
                 <div class="flex items-start gap-3.5">
@@ -1979,6 +2137,7 @@
           </div>
         `;
 
+        bindDashboardLifeControl(container);
         bindQuickNotesCard(container, focusDate, 'dash');
 
         const reflBtn = document.getElementById('dash-go-reflection');
@@ -3290,8 +3449,7 @@
           }
           persistState();
           closeModal();
-          renderRoadmap();
-          if (window.lucide) window.lucide.createIcons();
+          renderCurrentView();
         });
       }
 
@@ -3303,12 +3461,12 @@
           </div>
           <form id="ll-log-form" class="space-y-4">
             <div>
-              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Kis din kiya / khaya / suna?</label>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Select Date</label>
               <input id="ll-log-date" type="date" required value="${escapeHtml(todayIST)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
             </div>
             <div>
               <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Short Note (Optional)</label>
-              <input id="ll-log-note" type="text" placeholder="e.g., Momos khaye / 30 min songs sune" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+              <input id="ll-log-note" type="text" placeholder="Optional details or note..." class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
             </div>
             <div class="flex items-center justify-end gap-2 pt-2">
               <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
@@ -3328,8 +3486,7 @@
           persistState();
           closeModal();
           showToast(`Logged ${item.title} on ${formatHumanDate(date, false)}`);
-          renderRoadmap();
-          if (window.lucide) window.lucide.createIcons();
+          renderCurrentView();
         });
       }
 
@@ -3449,7 +3606,7 @@
                       <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--border-subtle)]">
                         <button data-ll-log="${item.id}" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold transition">
                           <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
-                          <span>Log Date (Khaya / Suna)</span>
+                          <span>Log Date</span>
                         </button>
                         ${!isQuit && nextAllowed ? `
                           <button data-ll-ics="${item.id}" data-next-date="${nextAllowed}" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl surface-subtle hover:border-emerald-500/40 text-xs font-semibold text-emerald-400 transition" title="Set Phone Calendar Reminder for Next Allowed Day">
@@ -4351,6 +4508,54 @@
                         </div>
                         <div class="w-full h-2 rounded-full bg-[var(--bg-card-subtle)] overflow-hidden">
                           <div class="h-full rounded-full bg-emerald-500 progress-bar-fill" style="width:${item.pct}%"></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Separate Life Control Progress Section -->
+            <div class="surface-card p-5 sm:p-6 border-rose-500/25">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                  <h3 class="text-sm sm:text-base font-bold text-[var(--text-primary)]">Life Control Progress (Separate)</h3>
+                </div>
+                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400">Not mixed with Daily Habits %</span>
+              </div>
+              ${(appState.lifeLimits || []).length === 0 ? `
+                <p class="text-xs sm:text-sm text-[var(--text-muted)] py-3 text-center">No Life Control items tracked yet.</p>
+              ` : `
+                <div class="space-y-4">
+                  ${(appState.lifeLimits || []).map(item => {
+                    const hist = Array.isArray(item.history) ? item.history : [];
+                    const lastEntry = hist[0] || null;
+                    const isQuit = item.ruleType === 'quit';
+                    const gap = Math.max(1, Number(item.intervalDays) || 30);
+                    const daysSince = lastEntry ? Math.max(0, Math.round((parseDateStr(todayIST) - parseDateStr(lastEntry.date)) / 86400000)) : null;
+                    const barPct = isQuit
+                      ? (lastEntry ? Math.min(100, Math.round((daysSince / 30) * 100)) : 100)
+                      : (lastEntry ? Math.min(100, Math.round((daysSince / gap) * 100)) : 100);
+                    const statusLabel = isQuit
+                      ? (lastEntry ? `${daysSince} days clean` : '100% Clean')
+                      : (lastEntry ? `${Math.min(daysSince, gap)}/${gap} days (${barPct}%)` : `0 logs • On Track`);
+                    return `
+                      <div class="p-3.5 rounded-xl surface-subtle">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm mb-1.5">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="font-bold text-[var(--text-primary)] truncate">${escapeHtml(item.title)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-semibold shrink-0">${isQuit ? 'Complete Quit' : `Every ${gap}d`}</span>
+                          </div>
+                          <span class="font-bold text-emerald-400 shrink-0">${statusLabel}</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-black/20 dark:bg-white/10 overflow-hidden">
+                          <div class="h-full rounded-full ${barPct >= 100 ? 'bg-emerald-500' : 'bg-rose-400'} progress-bar-fill" style="width:${barPct}%"></div>
+                        </div>
+                        <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                          <span>Total logs: ${hist.length}</span>
+                          <span>${lastEntry ? `Last logged: ${escapeHtml(formatHumanDate(lastEntry.date, false))}` : 'No dates logged yet'}</span>
                         </div>
                       </div>
                     `;
