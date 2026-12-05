@@ -486,53 +486,36 @@
       const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
       const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-      const TIER_META = {
-        main_goal: {
-          id: 'main_goal',
-          label: '1. Main Goal',
-          shortLabel: 'Main Goal',
-          order: 1,
-          dotColor: '#f59e0b',
-          badgeClass: 'bg-amber-500/15 text-amber-400 border-amber-500/35',
-          borderAccent: 'border-l-2 border-l-amber-400'
-        },
-        p1: {
-          id: 'p1',
-          label: '2. Priority 1 – Most Important',
-          shortLabel: 'Priority 1',
-          order: 2,
-          dotColor: '#f43f5e',
-          badgeClass: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-          borderAccent: 'border-l-2 border-l-rose-500/80'
-        },
-        deep_work: {
-          id: 'deep_work',
-          label: '3. Deep Work (1 Hour)',
-          shortLabel: 'Deep Work (1h)',
-          order: 3,
-          dotColor: '#8b5cf6',
-          badgeClass: 'bg-violet-500/15 text-violet-400 border-violet-500/35',
-          borderAccent: 'border-l-2 border-l-violet-400'
-        },
-        core: {
-          id: 'core',
-          label: '4. Core Daily Habits',
-          shortLabel: 'Core Habit',
-          order: 4,
-          dotColor: '#10b981',
-          badgeClass: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30',
-          borderAccent: 'border-l-2 border-l-emerald-500/80'
-        },
-        p2: {
-          id: 'p2',
-          label: '5. Priority 2 – Skill Improvement',
-          shortLabel: 'Priority 2',
-          order: 5,
-          dotColor: '#38bdf8',
-          badgeClass: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-          borderAccent: 'border-l-2 border-l-sky-500/80'
+      const DEFAULT_PRIORITIES = [
+        { id: 'main_goal', label: '1. Main Goal', shortLabel: 'Main Goal', color: '#f59e0b' },
+        { id: 'p1', label: '2. Priority 1 – Most Important', shortLabel: 'Priority 1', color: '#f43f5e' },
+        { id: 'deep_work', label: '3. Deep Work (1 Hour)', shortLabel: 'Deep Work (1h)', color: '#8b5cf6' },
+        { id: 'core', label: '4. Core Daily Habit', shortLabel: 'Core Habit', color: '#10b981' },
+        { id: 'p2', label: '5. Priority 2 – Skill Improvement', shortLabel: 'Priority 2', color: '#38bdf8' }
+      ];
+
+      function getPrioritiesList() {
+        if (typeof appState !== 'undefined' && Array.isArray(appState.priorities) && appState.priorities.length) {
+          return appState.priorities;
         }
-      };
+        return DEFAULT_PRIORITIES;
+      }
+
+      function getTierMeta(tierId) {
+        const list = getPrioritiesList();
+        const idx = list.findIndex(p => p.id === tierId);
+        const found = idx >= 0 ? list[idx] : list[0];
+        return {
+          id: found.id,
+          label: found.label,
+          shortLabel: found.shortLabel || found.label,
+          order: idx >= 0 ? idx + 1 : 99,
+          dotColor: found.color || '#10b981',
+          color: found.color || '#10b981',
+          badgeClass: '',
+          borderAccent: ''
+        };
+      }
 
       function getTimeSlotByHour(hour) {
         if (hour >= 5 && hour < 12) return 'Morning';
@@ -547,8 +530,11 @@
         return `${h12}:${String(minute).padStart(2, '0')} ${suffix}`;
       }
 
-      function getTierMeta(tier) {
-        return TIER_META[tier] || TIER_META.core;
+      function formatStartTimeDisplay(hhmm) {
+        if (!hhmm || !hhmm.includes(':')) return '';
+        const [h, m] = hhmm.split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return '';
+        return `${formatIST12Hour(h, m)} • ${getTimeSlotByHour(h)}`;
       }
 
       function getISTNowParts() {
@@ -837,6 +823,7 @@
             includeMissionInAnalytics: true,
             remindersEnabled: false
           },
+          priorities: JSON.parse(JSON.stringify(DEFAULT_PRIORITIES)),
           categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
           habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
           completionsByDate: {},
@@ -940,10 +927,15 @@
           mergedCategories.splice(3, 0, { id: 'cat_deep_work', name: 'Deep Work (1 Hour)', color: '#8b5cf6' });
         }
 
+        const loadedPriorities = Array.isArray(loaded.priorities) && loaded.priorities.length
+          ? loaded.priorities
+          : JSON.parse(JSON.stringify(DEFAULT_PRIORITIES));
+        const validPriorityIds = new Set(loadedPriorities.map(p => p.id));
+
         const normalizedHabits = (Array.isArray(loaded.habits) ? loaded.habits : def.habits).map(h => {
           const updated = {
             ...h,
-            tier: h.tier && TIER_META[h.tier] ? h.tier : 'core'
+            tier: h.tier && validPriorityIds.has(h.tier) ? h.tier : loadedPriorities[0].id
           };
           if (updated.id === 'hab_core_books' && updated.tier === 'core') {
             updated.tier = 'deep_work';
@@ -958,6 +950,7 @@
           ...def,
           ...loaded,
           settings: { ...def.settings, ...(loaded.settings || {}) },
+          priorities: loadedPriorities,
           categories: mergedCategories,
           habits: normalizedHabits,
           completionsByDate: loaded.completionsByDate || {},
@@ -1171,8 +1164,20 @@
         return Array.from(set).sort();
       }
 
+      function sortHabitsBySchedule(list) {
+        return [...list].sort((a, b) => {
+          const aTime = timeToMinutes(a.startTime);
+          const bTime = timeToMinutes(b.startTime);
+          const aHas = aTime >= 0;
+          const bHas = bTime >= 0;
+          if (aHas && bHas && aTime !== bTime) return aTime - bTime;
+          if (aHas && !bHas) return -1;
+          if (!aHas && bHas) return 1;
+          return getTierMeta(a.tier).order - getTierMeta(b.tier).order;
+        });
+      }
       function sortHabitsByTier(list) {
-        return [...list].sort((a, b) => getTierMeta(a.tier).order - getTierMeta(b.tier).order);
+        return sortHabitsBySchedule(list);
       }
 
       /* =========================================================
@@ -1876,12 +1881,13 @@
                       const cat = getCategoryById(h.categoryId);
                       const tm = getTierMeta(h.tier);
                       return `
-                        <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle ${tm.borderAccent} hover:border-[var(--border-strong)] cursor-pointer transition">
+                        <label class="flex items-start gap-3 p-3 rounded-xl surface-subtle hover:border-[var(--border-strong)] cursor-pointer transition" style="border-left: 3px solid ${tm.color}">
                           <input type="checkbox" class="custom-checkbox mt-0.5" data-dash-habit="${h.id}" data-date="${focusDate}" />
                           <div class="min-w-0 flex-1">
                             <div class="text-sm font-medium text-[var(--text-primary)] leading-snug">${escapeHtml(h.title)}</div>
                             <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
-                              <span class="px-2 py-0.5 rounded-md border font-semibold ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                              ${h.startTime ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-bold"><i data-lucide="clock" class="w-2.5 h-2.5"></i>${escapeHtml(formatStartTimeDisplay(h.startTime))}</span>` : ''}
+                              <span class="px-2 py-0.5 rounded-md font-semibold" style="background:${tm.color}22;color:${tm.color};border:1px solid ${tm.color}44">${escapeHtml(tm.shortLabel)}</span>
                               <span class="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]"><span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>${escapeHtml(cat.name)}</span>
                             </div>
                           </div>
@@ -2007,11 +2013,7 @@
               <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level Lock</label>
               <select id="eb-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
                 <option value="none" ${!brk.tierId || brk.tierId === 'none' ? 'selected' : ''}>Custom Text Only</option>
-                <option value="main_goal" ${brk.tierId === 'main_goal' ? 'selected' : ''}>1. Main Goal</option>
-                <option value="p1" ${brk.tierId === 'p1' ? 'selected' : ''}>2. Priority 1 – Most Important</option>
-                <option value="deep_work" ${brk.tierId === 'deep_work' ? 'selected' : ''}>3. Deep Work (1 Hour)</option>
-                <option value="core" ${brk.tierId === 'core' ? 'selected' : ''}>4. Core Daily Habit</option>
-                <option value="p2" ${brk.tierId === 'p2' ? 'selected' : ''}>5. Priority 2 – Skill Improvement</option>
+                ${getPrioritiesList().map(p => `<option value="${p.id}" ${brk.tierId === p.id ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
               </select>
             </div>
             <div class="grid grid-cols-2 gap-3">
@@ -2082,11 +2084,7 @@
         const scheduledForDay = sortHabitsByTier(enabledHabits.filter(h => isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
         const unscheduledForDay = sortHabitsByTier(enabledHabits.filter(h => !isHabitScheduledOnDate(h, selectedHabitDate) && matchesFilter(h)));
 
-        const pendingMain = scheduledForDay.filter(h => h.tier === 'main_goal' && !isHabitDoneOnDate(h.id, selectedHabitDate));
-        const pendingP1 = scheduledForDay.filter(h => h.tier === 'p1' && !isHabitDoneOnDate(h.id, selectedHabitDate));
-        const pendingDeep = scheduledForDay.filter(h => h.tier === 'deep_work' && !isHabitDoneOnDate(h.id, selectedHabitDate));
-        const pendingCore = scheduledForDay.filter(h => (h.tier || 'core') === 'core' && !isHabitDoneOnDate(h.id, selectedHabitDate));
-        const pendingP2 = scheduledForDay.filter(h => h.tier === 'p2' && !isHabitDoneOnDate(h.id, selectedHabitDate));
+        const pendingList = scheduledForDay.filter(h => !isHabitDoneOnDate(h.id, selectedHabitDate));
         const completedList = scheduledForDay.filter(h => isHabitDoneOnDate(h.id, selectedHabitDate));
 
         const specialGoalsForDay = getMissionTasksForDate(selectedWeekId, selectedHabitDate);
@@ -2122,11 +2120,7 @@
                 <input id="qb-title" type="text" placeholder="Kya break karna hai? (likho ya side se Priority chuno)" class="sm:col-span-4 px-3.5 py-2 rounded-xl text-xs sm:text-sm" />
                 <select id="qb-tier" class="sm:col-span-3 px-2.5 py-2 rounded-xl text-xs" title="Priority Level break">
                   <option value="none">Priority: Custom Text</option>
-                  <option value="main_goal">1. Main Goal</option>
-                  <option value="p1">2. Priority 1</option>
-                  <option value="deep_work">3. Deep Work (1 Hour)</option>
-                  <option value="core">4. Core Daily Habit</option>
-                  <option value="p2">5. Priority 2</option>
+                  ${getPrioritiesList().map(p => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join('')}
                 </select>
                 <input id="qb-start" type="date" required value="${escapeHtml(selectedHabitDate)}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="From Date" />
                 <input id="qb-end" type="date" required value="${escapeHtml(addDays(selectedHabitDate, 6))}" class="sm:col-span-2 px-2 py-2 rounded-xl text-xs" title="To Date" />
@@ -2237,22 +2231,15 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <button data-tier-filter="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   habitTierFilter === 'all' ? 'bg-emerald-500 text-white' : 'surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }">All Tiers</button>
-                <button data-tier-filter="main_goal" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  habitTierFilter === 'main_goal' ? 'bg-amber-500 text-white' : 'surface-card text-amber-400 hover:border-amber-500/40'
-                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'main_goal' ? 'bg-white' : 'bg-amber-400'}"></span>Main Goal</button>
-                <button data-tier-filter="p1" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  habitTierFilter === 'p1' ? 'bg-rose-500 text-white' : 'surface-card text-rose-400 hover:border-rose-500/40'
-                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'p1' ? 'bg-white' : 'bg-rose-500'}"></span>Priority 1</button>
-                <button data-tier-filter="deep_work" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  habitTierFilter === 'deep_work' ? 'bg-violet-500 text-white' : 'surface-card text-violet-400 hover:border-violet-500/40'
-                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'deep_work' ? 'bg-white' : 'bg-violet-400'}"></span>Deep Work (1h)</button>
-                <button data-tier-filter="core" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  habitTierFilter === 'core' ? 'bg-emerald-500 text-white' : 'surface-card text-emerald-500 hover:border-emerald-500/40'
-                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'core' ? 'bg-white' : 'bg-emerald-500'}"></span>Core Habits</button>
-                <button data-tier-filter="p2" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                  habitTierFilter === 'p2' ? 'bg-sky-500 text-white' : 'surface-card text-sky-400 hover:border-sky-500/40'
-                }"><span class="w-1.5 h-1.5 rounded-full ${habitTierFilter === 'p2' ? 'bg-white' : 'bg-sky-400'}"></span>Priority 2</button>
+                }">All Priorities</button>
+                ${getPrioritiesList().map(p => `
+                  <button data-tier-filter="${p.id}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    habitTierFilter === p.id ? 'text-white' : 'surface-card text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }" style="${habitTierFilter === p.id ? `background:${p.color}` : ''}">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background:${habitTierFilter === p.id ? '#fff' : p.color}"></span>
+                    <span>${escapeHtml(p.shortLabel || p.label)}</span>
+                  </button>
+                `).join('')}
               </div>
 
               <div class="flex items-center gap-2 flex-wrap">
@@ -2267,78 +2254,18 @@
               </div>
             </div>
 
-            <!-- TIERED PENDING SECTIONS -->
-            ${pendingMain.length > 0 ? `
-              <div class="surface-card p-5 border-amber-500/35">
-                <div class="flex items-center justify-between mb-3.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Main Goal (Top Focus)</h3>
-                  </div>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-semibold">${pendingMain.length}</span>
-                </div>
-                <div class="space-y-2.5">
-                  ${pendingMain.map(h => renderHabitRow(h, false)).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${pendingP1.length > 0 ? `
-              <div class="surface-card p-5 border-rose-500/25">
-                <div class="flex items-center justify-between mb-3.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Priority 1 – Most Important (Study Priorities)</h3>
-                  </div>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 font-semibold">${pendingP1.length}</span>
-                </div>
-                <div class="space-y-2.5">
-                  ${pendingP1.map(h => renderHabitRow(h, false)).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${pendingDeep.length > 0 ? `
-              <div class="surface-card p-5 border-violet-500/30">
-                <div class="flex items-center justify-between mb-3.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-violet-400"></span>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)]">3. Deep Work (1 Hour)</h3>
-                  </div>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-violet-500/15 text-violet-400 font-semibold">${pendingDeep.length}</span>
-                </div>
-                <div class="space-y-2.5">
-                  ${pendingDeep.map(h => renderHabitRow(h, false)).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${pendingCore.length > 0 ? `
+            <!-- TIME-ORDERED PENDING SCHEDULE (Earliest Start Time at Top) -->
+            ${pendingList.length > 0 ? `
               <div class="surface-card p-5">
                 <div class="flex items-center justify-between mb-3.5">
                   <div class="flex items-center gap-2">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)]">${isSelectedSunday ? 'Sunday Custom Checklist' : 'Core Daily Habits'}</h3>
+                    <h3 class="text-sm font-bold text-[var(--text-primary)]">${isSelectedSunday ? 'Sunday Custom Schedule' : 'Pending Schedule (Sorted by Start Time)'}</h3>
                   </div>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">${pendingCore.length}</span>
+                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 font-semibold">${pendingList.length}</span>
                 </div>
                 <div class="space-y-2.5">
-                  ${pendingCore.map(h => renderHabitRow(h, false)).join('')}
-                </div>
-              </div>
-            ` : ''}
-
-            ${pendingP2.length > 0 ? `
-              <div class="surface-card p-5 border-sky-500/25">
-                <div class="flex items-center justify-between mb-3.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
-                    <h3 class="text-sm font-bold text-[var(--text-primary)]">Priority 2 – Skill Improvement</h3>
-                  </div>
-                  <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 font-semibold">${pendingP2.length}</span>
-                </div>
-                <div class="space-y-2.5">
-                  ${pendingP2.map(h => renderHabitRow(h, false)).join('')}
+                  ${pendingList.map(h => renderHabitRow(h, false)).join('')}
                 </div>
               </div>
             ` : ''}
@@ -2369,7 +2296,7 @@
               </div>
             ` : ''}
 
-            ${pendingMain.length === 0 && pendingP1.length === 0 && pendingDeep.length === 0 && pendingCore.length === 0 && pendingP2.length === 0 ? `
+            ${pendingList.length === 0 ? `
               <div class="surface-card p-6 text-center">
                 <p class="text-sm font-medium text-[var(--text-primary)]">
                   ${scheduledForDay.length === 0 ? 'No fixed tasks scheduled for this filter/day.' : 'All scheduled fixed tasks are completed for this date!'}
@@ -2625,7 +2552,7 @@
         const tm = getTierMeta(h.tier);
         const pausedByBreak = findActiveBreakForHabitOnDate(h, selectedHabitDate);
         return `
-          <div class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl surface-subtle ${isDone ? '' : tm.borderAccent} hover:border-[var(--border-strong)] transition">
+          <div class="flex items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl surface-subtle hover:border-[var(--border-strong)] transition" style="${isDone ? '' : `border-left: 3px solid ${tm.color}`}">
             <div class="flex items-start gap-3 min-w-0 flex-1">
               ${isUnscheduled ? `
                 <div class="w-[22px] h-[22px] rounded-md border border-dashed border-[var(--border-strong)] mt-0.5 shrink-0"></div>
@@ -2635,7 +2562,13 @@
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-medium leading-snug ${isDone ? 'line-through text-[var(--text-muted)]' : 'text-[var(--text-primary)]'}">${escapeHtml(h.title)}</div>
                 <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-[var(--text-muted)]">
-                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-semibold ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                  ${h.startTime ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-bold text-[10px]">
+                      <i data-lucide="clock" class="w-3 h-3"></i>
+                      ${escapeHtml(formatStartTimeDisplay(h.startTime))}
+                    </span>
+                  ` : ''}
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold" style="background:${tm.color}22;color:${tm.color};border:1px solid ${tm.color}44">${escapeHtml(tm.shortLabel)}</span>
                   <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-black/10 dark:bg-white/5">
                     <span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>
                     ${escapeHtml(cat.name)}
@@ -2644,12 +2577,6 @@
                     <i data-lucide="repeat" class="w-3 h-3"></i>
                     ${escapeHtml(formatFrequencyLabel(h))}
                   </span>
-                  ${h.timeSlot ? `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 font-medium">
-                      <i data-lucide="sun" class="w-3 h-3"></i>
-                      ${escapeHtml(h.timeSlot)}
-                    </span>
-                  ` : ''}
                   ${h.reminderTime ? `
                     <span class="inline-flex items-center gap-1 text-emerald-500">
                       <i data-lucide="bell" class="w-3 h-3"></i>
@@ -2693,7 +2620,8 @@
         const current12h = formatIST12Hour(nowIST.hour, nowIST.minute);
         const freq = habit ? habit.frequency : defaultFreq;
         const tier = habit ? (habit.tier || 'core') : 'core';
-        const timeSlot = habit ? (habit.timeSlot || currentPhase) : currentPhase;
+        const startTimeVal = habit ? (habit.startTime || '') : '';
+        const autoPhasePreview = startTimeVal ? formatStartTimeDisplay(startTimeVal) : 'Set start time (e.g., 06:00 → Morning)';
         const days = habit && Array.isArray(habit.days)
           ? habit.days
           : (defaultFreq === 'sunday' ? [6] : [0,1,2,3,4,5]);
@@ -2717,23 +2645,15 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level (In Sequence)</label>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level</label>
                 <select id="hm-tier" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
-                  <option value="main_goal" ${tier === 'main_goal' ? 'selected' : ''}>1. Main Goal (Editing / Career Focus)</option>
-                  <option value="p1" ${tier === 'p1' ? 'selected' : ''}>2. Priority 1 – Most Important</option>
-                  <option value="deep_work" ${tier === 'deep_work' ? 'selected' : ''}>3. Deep Work (1 Hour)</option>
-                  <option value="core" ${tier === 'core' ? 'selected' : ''}>4. Core Daily Habit</option>
-                  <option value="p2" ${tier === 'p2' ? 'selected' : ''}>5. Priority 2 – Skill Improvement</option>
+                  ${getPrioritiesList().map(p => `<option value="${p.id}" ${tier === p.id ? 'selected' : ''}>${escapeHtml(p.label)}</option>`).join('')}
                 </select>
               </div>
               <div>
-                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Time of Day</label>
-                <select id="hm-timeslot" class="w-full px-3.5 py-2.5 rounded-xl text-sm">
-                  <option value="Morning" ${timeSlot === 'Morning' ? 'selected' : ''}>Morning (5 AM – 12 PM)</option>
-                  <option value="Afternoon" ${timeSlot === 'Afternoon' ? 'selected' : ''}>Afternoon (12 PM – 5 PM)</option>
-                  <option value="Evening" ${timeSlot === 'Evening' ? 'selected' : ''}>Evening (5 PM – 9 PM)</option>
-                  <option value="Night" ${timeSlot === 'Night' ? 'selected' : ''}>Night (9 PM – 5 AM)</option>
-                </select>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Start Time (Kitne Baje Shuru Karna Hai)</label>
+                <input id="hm-starttime" type="time" value="${escapeHtml(startTimeVal)}" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+                <div id="hm-auto-phase" class="mt-1 text-[11px] font-semibold text-emerald-400">${escapeHtml(autoPhasePreview)}</div>
               </div>
             </div>
 
@@ -2793,6 +2713,16 @@
           customWrap.classList.toggle('hidden', freqSel.value !== 'custom');
         });
 
+        const stInput = document.getElementById('hm-starttime');
+        const phaseOut = document.getElementById('hm-auto-phase');
+        if (stInput && phaseOut) {
+          stInput.addEventListener('input', () => {
+            phaseOut.textContent = stInput.value
+              ? formatStartTimeDisplay(stInput.value)
+              : 'Set start time (e.g., 06:00 → Morning)';
+          });
+        }
+
         document.getElementById('habit-modal-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const title = document.getElementById('hm-title').value.trim();
@@ -2827,11 +2757,15 @@
             if (selectedDays.length === 0) selectedDays = [0,1,2,3,4,5];
           }
 
-          const selectedTimeSlot = document.getElementById('hm-timeslot').value || currentPhase;
+          const chosenStartTime = document.getElementById('hm-starttime').value || '';
+          const derivedSlot = chosenStartTime
+            ? getTimeSlotByHour(parseInt(chosenStartTime.split(':')[0], 10))
+            : '';
           if (isEdit) {
             habit.title = title;
             habit.tier = selectedTier;
-            habit.timeSlot = selectedTimeSlot;
+            habit.startTime = chosenStartTime;
+            habit.timeSlot = derivedSlot;
             habit.categoryId = categoryId;
             habit.frequency = frequency;
             habit.days = selectedDays;
@@ -2842,7 +2776,8 @@
               id: uid('hab'),
               title,
               tier: selectedTier,
-              timeSlot: selectedTimeSlot,
+              startTime: chosenStartTime,
+              timeSlot: derivedSlot,
               createdAtLabel: `${current12h} • ${currentPhase}`,
               categoryId,
               frequency,
@@ -2850,7 +2785,7 @@
               enabled: true,
               reminderTime
             });
-            showToast(`Task added (${current12h} • ${currentPhase})`);
+            showToast(chosenStartTime ? `Task added for ${formatStartTimeDisplay(chosenStartTime)}` : `Task added (${current12h} • ${currentPhase})`);
           }
 
           persistState();
@@ -3970,7 +3905,7 @@
                           <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2 h-2 rounded-full shrink-0" style="background:${tm.dotColor}"></span>
                             <span class="font-medium text-[var(--text-primary)] truncate">${escapeHtml(item.habit.title)}</span>
-                            <span class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded border ${tm.badgeClass}">${escapeHtml(tm.shortLabel)}</span>
+                            <span class="hidden sm:inline text-[10px] px-1.5 py-0.5 rounded font-semibold" style="background:${tm.color}22;color:${tm.color};border:1px solid ${tm.color}44">${escapeHtml(tm.shortLabel)}</span>
                           </div>
                           <span class="font-semibold text-emerald-500 shrink-0">${item.doneCount}/${item.totalCount} (${item.pct}%)</span>
                         </div>
@@ -4159,6 +4094,33 @@
               </div>
             </div>
 
+            <!-- Custom Priority Levels Management -->
+            <div class="surface-card p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--text-primary)]">Custom Priority Levels</h3>
+                  <p class="text-xs text-[var(--text-muted)] mt-0.5">Add, rename, or delete your own priority levels anytime.</p>
+                </div>
+                <button id="add-priority-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Priority
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                ${getPrioritiesList().map(p => `
+                  <div class="flex items-center justify-between gap-2 p-3 rounded-xl surface-subtle">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-3 h-3 rounded-full shrink-0" style="background:${p.color}"></span>
+                      <span class="text-sm font-medium text-[var(--text-primary)] truncate">${escapeHtml(p.label)}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button data-rename-prio="${p.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]" title="Edit priority"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                      ${getPrioritiesList().length > 1 ? `<button data-delete-prio="${p.id}" class="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-red-400" title="Delete priority"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
             <!-- Categories Management -->
             <div class="surface-card p-5 sm:p-6 space-y-4">
               <div class="flex items-center justify-between">
@@ -4343,6 +4305,43 @@
 
         document.getElementById('export-ics-reminders-btn').addEventListener('click', exportCalendarRemindersICS);
 
+        document.getElementById('add-priority-btn').addEventListener('click', () => openPriorityModal(null));
+
+        container.querySelectorAll('[data-rename-prio]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const p = getPrioritiesList().find(x => x.id === btn.dataset.renamePrio);
+            if (p) openPriorityModal(p);
+          });
+        });
+
+        container.querySelectorAll('[data-delete-prio]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const list = getPrioritiesList();
+            if (list.length <= 1) {
+              showToast('At least one priority level is required', 'error');
+              return;
+            }
+            const p = list.find(x => x.id === btn.dataset.deletePrio);
+            if (!p) return;
+            openConfirmModal(
+              'Delete Priority Level?',
+              `Delete "${p.label}"? Any tasks using it will be moved to "${list.find(x => x.id !== p.id).label}".`,
+              'Delete Priority',
+              () => {
+                const fallbackId = list.find(x => x.id !== p.id).id;
+                appState.habits.forEach(h => {
+                  if (h.tier === p.id) h.tier = fallbackId;
+                });
+                appState.priorities = list.filter(x => x.id !== p.id);
+                if (habitTierFilter === p.id) habitTierFilter = 'all';
+                persistState();
+                showToast('Priority level deleted');
+                renderCurrentView();
+              }
+            );
+          });
+        });
+
         document.getElementById('add-category-btn').addEventListener('click', () => openCategoryModal(null));
 
         container.querySelectorAll('[data-rename-cat]').forEach(btn => {
@@ -4439,6 +4438,65 @@
               renderCurrentView();
             }
           );
+        });
+      }
+
+      function openPriorityModal(prio) {
+        const isEdit = Boolean(prio);
+        const swatches = ['#f59e0b', '#f43f5e', '#8b5cf6', '#10b981', '#38bdf8', '#06b6d4', '#ec4899', '#64748b'];
+        const chosenColor = isEdit ? prio.color : '#10b981';
+
+        openModal(`
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-bold text-[var(--text-primary)]">${isEdit ? 'Edit Priority Level' : 'New Priority Level'}</h3>
+            <button id="close-modal-x" class="p-1.5 rounded-lg text-[var(--text-muted)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+          <form id="prio-modal-form" class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Priority Level Name</label>
+              <input id="pm-name" type="text" required value="${escapeHtml(isEdit ? prio.label : '')}" placeholder="e.g., Morning Routine / Urgent Study" class="w-full px-3.5 py-2.5 rounded-xl text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Badge Color</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                ${swatches.map(c => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="pm-color" value="${c}" class="sr-only peer" ${chosenColor === c ? 'checked' : ''} />
+                    <div class="w-7 h-7 rounded-full border-2 border-transparent peer-checked:border-white peer-checked:scale-110 transition" style="background:${c}"></div>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2 pt-2">
+              <button type="button" id="cancel-modal-btn" class="px-4 py-2 rounded-xl text-sm surface-subtle text-[var(--text-secondary)]">Cancel</button>
+              <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-600 text-white">${isEdit ? 'Save' : 'Create'}</button>
+            </div>
+          </form>
+        `);
+
+        document.getElementById('close-modal-x').addEventListener('click', closeModal);
+        document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+        document.getElementById('prio-modal-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('pm-name').value.trim();
+          const colorEl = document.querySelector('input[name="pm-color"]:checked');
+          const color = colorEl ? colorEl.value : '#10b981';
+          if (!name) return;
+          if (!Array.isArray(appState.priorities) || !appState.priorities.length) {
+            appState.priorities = JSON.parse(JSON.stringify(DEFAULT_PRIORITIES));
+          }
+          if (isEdit) {
+            prio.label = name;
+            prio.shortLabel = name;
+            prio.color = color;
+            showToast('Priority level updated');
+          } else {
+            appState.priorities.push({ id: uid('prio'), label: name, shortLabel: name, color });
+            showToast('Priority level created');
+          }
+          persistState();
+          closeModal();
+          renderCurrentView();
         });
       }
 
