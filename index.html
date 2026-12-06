@@ -851,6 +851,7 @@
           roadmap: JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
           habitBreaks: [],
           quickNotesByDate: {},
+          habitNotes: {},
           lifeLimits: JSON.parse(JSON.stringify(DEFAULT_LIFE_LIMITS))
         };
       }
@@ -868,6 +869,7 @@
       let roadmapStatusFilter = 'all';
       let roadmapSubTab = 'roadmap'; // 'roadmap' | 'lifecontrol'
       let dashLifeControlOpen = false;
+      let dashHabitNotesOpen = true;
       let chartInstances = {};
       let idbHandle = null;
 
@@ -981,6 +983,7 @@
           roadmap: Array.isArray(loaded.roadmap) ? loaded.roadmap : JSON.parse(JSON.stringify(DEFAULT_ROADMAP)),
           habitBreaks: Array.isArray(loaded.habitBreaks) ? loaded.habitBreaks : [],
           quickNotesByDate: loaded.quickNotesByDate && typeof loaded.quickNotesByDate === 'object' ? loaded.quickNotesByDate : {},
+          habitNotes: loaded.habitNotes && typeof loaded.habitNotes === 'object' ? loaded.habitNotes : {},
           lifeLimits: Array.isArray(loaded.lifeLimits) ? loaded.lifeLimits : JSON.parse(JSON.stringify(DEFAULT_LIFE_LIMITS))
         };
       }
@@ -1866,6 +1869,137 @@
         });
       }
 
+      function getNotesForHabit(habitId) {
+        if (!appState.habitNotes || typeof appState.habitNotes !== 'object') appState.habitNotes = {};
+        return Array.isArray(appState.habitNotes[habitId]) ? appState.habitNotes[habitId] : [];
+      }
+
+      function renderInlineHabitNotesHtml(habitId) {
+        const notes = getNotesForHabit(habitId);
+        if (!notes.length) return '';
+        return `
+          <div class="mt-2 space-y-1">
+            ${notes.map(n => `
+              <div class="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/25 text-[11px] text-indigo-300">
+                <span class="leading-snug"><strong class="text-indigo-400">Note:</strong> ${escapeHtml(n.text)}</span>
+                <button type="button" data-del-hnote-habit="${habitId}" data-del-hnote-id="${n.id}" class="text-indigo-300/70 hover:text-red-400 shrink-0" title="Remove note" aria-label="Remove note">
+                  <i data-lucide="x" class="w-3 h-3"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function renderDashboardHabitNotesHtml() {
+        const enabledHabits = appState.habits.filter(h => h.enabled);
+        const allLinkedNotes = [];
+        appState.habits.forEach(h => {
+          getNotesForHabit(h.id).forEach(n => {
+            allLinkedNotes.push({ habit: h, note: n });
+          });
+        });
+
+        return `
+          <div class="surface-card border-indigo-500/30 overflow-hidden">
+            <button id="dash-hn-toggle-btn" type="button" class="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition" aria-expanded="${dashHabitNotesOpen ? 'true' : 'false'}">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
+                  <i data-lucide="notebook-pen" class="w-5 h-5"></i>
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2.5 flex-wrap">
+                    <h2 class="text-base sm:text-lg font-extrabold tracking-wide uppercase text-[var(--text-primary)]">HABIT NOTES & IDEAS</h2>
+                    <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-400">${allLinkedNotes.length} saved</span>
+                  </div>
+                  <p class="text-xs text-[var(--text-muted)] truncate">Kisi bhi habit par idea ya note jodo — bina task ka title badle</p>
+                </div>
+              </div>
+              <div class="w-9 h-9 rounded-xl surface-subtle flex items-center justify-center text-[var(--text-primary)] shrink-0 transition-transform duration-200 ${dashHabitNotesOpen ? 'rotate-180' : ''}">
+                <i data-lucide="chevron-down" class="w-5 h-5"></i>
+              </div>
+            </button>
+
+            ${dashHabitNotesOpen ? `
+              <div class="px-5 pb-5 pt-2 border-t border-[var(--border-subtle)] space-y-3.5 fade-in">
+                <form id="dash-hn-form" class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                  <select id="dash-hn-habit" required class="md:col-span-4 px-3 py-2.5 rounded-xl text-xs sm:text-sm">
+                    ${enabledHabits.map(h => `<option value="${h.id}">${escapeHtml(h.title)}</option>`).join('')}
+                  </select>
+                  <input id="dash-hn-text" type="text" required placeholder="Apna idea ya note likho (ye us habit ke niche 'Note:' bankar dikhega)..." class="md:col-span-6 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm" />
+                  <button type="submit" class="md:col-span-2 px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold transition shrink-0">
+                    Add Note
+                  </button>
+                </form>
+
+                ${allLinkedNotes.length > 0 ? `
+                  <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                    ${allLinkedNotes.map(entry => `
+                      <div class="flex items-start justify-between gap-2.5 px-3 py-2 rounded-xl surface-subtle">
+                        <div class="min-w-0 flex-1">
+                          <div class="text-[11px] font-semibold text-indigo-400 truncate">${escapeHtml(entry.habit.title)}</div>
+                          <div class="text-xs sm:text-sm text-[var(--text-primary)] mt-0.5 leading-snug"><strong>Note:</strong> ${escapeHtml(entry.note.text)}</div>
+                        </div>
+                        <button type="button" data-del-hnote-habit="${entry.habit.id}" data-del-hnote-id="${entry.note.id}" class="p-1 rounded text-[var(--text-muted)] hover:text-red-400 shrink-0" title="Delete note">
+                          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      function bindHabitNotesDeleteButtons(container) {
+        container.querySelectorAll('[data-del-hnote-id]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const hId = btn.dataset.delHnoteHabit;
+            const nId = btn.dataset.delHnoteId;
+            if (!appState.habitNotes || !Array.isArray(appState.habitNotes[hId])) return;
+            appState.habitNotes[hId] = appState.habitNotes[hId].filter(x => x.id !== nId);
+            persistState();
+            showToast('Habit note removed');
+            renderCurrentView();
+          });
+        });
+      }
+
+      function bindDashboardHabitNotes(container) {
+        const toggleBtn = document.getElementById('dash-hn-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', () => {
+            dashHabitNotesOpen = !dashHabitNotesOpen;
+            renderDashboard();
+            if (window.lucide) window.lucide.createIcons();
+          });
+        }
+        const form = document.getElementById('dash-hn-form');
+        if (form) {
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const hId = document.getElementById('dash-hn-habit').value;
+            const txt = document.getElementById('dash-hn-text').value.trim();
+            if (!hId || !txt) return;
+            if (!appState.habitNotes || typeof appState.habitNotes !== 'object') appState.habitNotes = {};
+            if (!Array.isArray(appState.habitNotes[hId])) appState.habitNotes[hId] = [];
+            appState.habitNotes[hId].unshift({
+              id: uid('hn'),
+              text: txt,
+              createdAt: new Date().toISOString()
+            });
+            persistState();
+            showToast('Note added to habit checklist!');
+            renderCurrentView();
+          });
+        }
+        bindHabitNotesDeleteButtons(container);
+      }
+
       /* =========================================================
          6. VIEW 1: DASHBOARD
          ========================================================= */
@@ -1897,6 +2031,9 @@
           <div class="space-y-6">
             <!-- Collapsible LIFE CONTROL Section at Top of Home Page -->
             ${renderDashboardLifeControlHtml()}
+
+            <!-- Front-Page HABIT NOTES & IDEAS Section -->
+            ${renderDashboardHabitNotesHtml()}
 
             ${isSunday && isViewingCurrentWeek ? `
               <div class="surface-card emerald-glow border-emerald-500/35 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-emerald-500/10 via-transparent to-transparent">
@@ -2082,6 +2219,7 @@
                               <span class="px-2 py-0.5 rounded-md font-semibold" style="background:${tm.color}22;color:${tm.color};border:1px solid ${tm.color}44">${escapeHtml(tm.shortLabel)}</span>
                               <span class="inline-flex items-center gap-1 text-[11px] text-[var(--text-muted)]"><span class="w-1.5 h-1.5 rounded-full" style="background:${cat.color}"></span>${escapeHtml(cat.name)}</span>
                             </div>
+                            ${renderInlineHabitNotesHtml(h.id)}
                           </div>
                         </label>
                       `;
@@ -2138,6 +2276,7 @@
         `;
 
         bindDashboardLifeControl(container);
+        bindDashboardHabitNotes(container);
         bindQuickNotesCard(container, focusDate, 'dash');
 
         const reflBtn = document.getElementById('dash-go-reflection');
@@ -2561,6 +2700,7 @@
         `;
 
         // Bind events
+        bindHabitNotesDeleteButtons(container);
         bindQuickNotesCard(container, selectedHabitDate, 'habits');
         document.getElementById('add-habit-btn').addEventListener('click', () => {
           openHabitModal(null, isSelectedSunday ? 'sunday' : 'mon_sat');
@@ -2801,6 +2941,7 @@
                     </span>
                   ` : ''}
                 </div>
+                ${renderInlineHabitNotesHtml(h.id)}
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
